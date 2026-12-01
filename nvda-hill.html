@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英伟达事件：华府地图</title>
+<style>
+/* VOICE: 内部研究页，冷静、像一份带图的简报
+   IDEA: 华府的“组织架构图 + 记者通讯录 + 案卷时间轴”合订本
+   PICTURE: 国会两院委员会架构图；机构 × 阶段的卷入矩阵
+   COLOUR/TYPE: 沿用「英伟达调查与治理」页的配色与字体，共和党红、民主党蓝只用在党派标签上
+   LAYOUT: 一列阅读流，结论在前，三节对应三个问题，最后是对 Gemini 那段的核对 */
+:root{
+  --bg:#f6f7f9; --panel:#fff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --acc-tint:rgba(11,92,173,.08); --r:#b0302a; --d:#2f5fb3; --ok:#2e7d4f; --warn:#a86a00;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --acc-tint:rgba(106,168,234,.12); --r:#ef7d74; --d:#7aa2e8; --ok:#6cc392; --warn:#e3b04f; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --acc-tint:rgba(106,168,234,.12); --r:#ef7d74; --d:#7aa2e8; --ok:#6cc392; --warn:#e3b04f; color-scheme:dark;}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.65 var(--body);overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:24px 16px 56px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 28px/1.25 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 20px/1.35 var(--disp);margin:0 0 8px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 8px}
+a{color:var(--accent)}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead ol{margin:4px 0 0;padding-left:20px}.lead li{margin:4px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+.small{font-size:12.5px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+.pr{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;color:#fff;vertical-align:1px;margin-left:4px}
+.pr.R{background:var(--r)}.pr.D{background:var(--d)}
+/* 国会架构 */
+.hill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ch{border:1px solid var(--line);border-radius:8px;padding:12px}
+.ch>.hd{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.ch>.hd b{font:600 17px var(--disp)}
+.ch>.hd span{font-size:12px;color:var(--mute)}
+.cm{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.cm.in{border:2px solid var(--accent);background:var(--acc-tint)}
+.cm .nm{font-weight:600}
+.cm .jur{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
+.cm .ppl{display:grid;grid-template-columns:5.5em 1fr;gap:2px 8px;font-size:13px}
+.cm .ppl span{color:var(--mute);font-size:12px}
+.cm .act{margin-top:6px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:6px}
+.tagin{font-size:11px;font-weight:700;color:var(--accent);margin-left:6px}
+.ladder{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}
+.step{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel)}
+.step.hit{border:2px solid var(--accent);font-weight:600}
+.arr{color:var(--mute);font-size:12px}
+/* 卷入矩阵 */
+.mx{display:grid;grid-template-columns:minmax(0,10.5em) repeat(7,minmax(2.6em,1fr));gap:3px;font-size:12.5px;min-width:560px}
+.mx .h{color:var(--mute);font-size:11.5px;text-align:center;line-height:1.3;padding:2px 0 6px}
+.mx .g{grid-column:1/-1;font-size:11.5px;color:var(--mute);font-weight:600;padding:8px 0 2px;border-top:1px solid var(--line)}
+.mx .rl{padding:5px 0}
+.mx button{font:inherit;border:0;border-radius:4px;min-height:30px;cursor:pointer;background:transparent;color:var(--ink)}
+.mx button.l1{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.mx button.l2{background:var(--accent);color:#fff}
+.mx button.l0{cursor:default}
+.mx button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.mx button.sel{outline:2px solid var(--ink);outline-offset:1px}
+.mx .ct{text-align:center;font-size:11.5px;color:var(--mute);padding-top:6px}
+#mx-note{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;min-height:3.2em}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.v-ok{color:var(--ok);font-weight:600}.v-warn{color:var(--warn);font-weight:600}.v-bad{color:var(--r);font-weight:600}
+.callout{font-size:13.5px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--acc-tint);border-radius:0 6px 6px 0;margin-top:10px}
+ul.src{font-size:12.5px;color:var(--mute);padding-left:18px;columns:2 20rem;column-gap:24px}
+ul.src li{break-inside:avoid;margin:3px 0}
+@media (max-width:700px){.hill{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta" style="margin:0"><a href="https://claude.ai/artifact/PsYqJnBJsEQHkSbC4pDSVk">← 英伟达调查与治理</a> · <a href="https://claude.ai/artifact/WKEDDWpjghwueBWLXKG7Te">英伟达事件年鉴</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/">半导体持仓追踪</a></p>
+  <h1>英伟达事件：华府地图</h1>
+  <p class="meta" style="margin:0">截至 2026-12-01 · 国会里的人、写这件事的记者、事件怎么一步步卷进 16 个机构 · 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录"><a href="#sum">结论</a><a href="#hill">国会</a><a href="#press">记者</a><a href="#saga">发酵路径</a><a href="#gemini">核对 Gemini</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card lead" id="sum">
+  <h2>三句话</h2>
+  <ol>
+    <li><b>国会是两条线在查。</b>众院三位共和党主席（外交、中共问题、情报）11/4 联名要求说明，参院银行委员会 12/3 开公开听证。1 月 3 日新国会开幕后，主席全部换成民主党人，调查只会更多。</li>
+    <li><b>记者是信源的出口，不是信源本身。</b>先问“谁能接触到这份材料”“这篇把谁写成好人”，比背“某记者=某部门”可靠。这次 Axios 的爆料保护特朗普、把锅甩给卢特尼克；CNN 情报线 11/12 那篇反而在降温。</li>
+    <li><b>事件从 1 个机构扩散到 16 个。</b>2024 年只有商务部和新加坡在查；11/13–11/20 这一周卷入最多，复职（11/23）是白宫、司法部、董事会和商务部同时动的一笔交换。</li>
+  </ol>
+</section>
+
+<!-- ================= 一、国会 ================= -->
+<section class="card" id="hill">
+  <h2>一、国会：谁在查，用什么工具</h2>
+  <p>先记住三条规则，后面的人都能对上号：</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>规则</th><th>大白话</th><th>放到这件事里</th></tr></thead>
+    <tbody>
+      <tr><td>多数党拿全部主席</td><td>哪个党在这个院占多数，所有委员会的主席就都是这个党的。主席决定开什么会、叫谁来、发不发传票。</td><td>现在两院都是共和党多数，所以要黄仁勋来说明的都是共和党主席。1 月 3 日起两院都归民主党。</td></tr>
+      <tr><td>首席成员 = 少数党的“影子主席”</td><td>少数党在每个委员会里的最高位置叫 ranking member。换届后通常由他接任主席。</td><td>Meeks（外交）、Khanna（中共问题）、Himes（情报）、沃伦（参院银行）现在是首席成员，明年大多会变成主席。</td></tr>
+      <tr><td>委员会分“常设”和“特设”</td><td>常设委员会能写法律（比如外交委员会管出口管制法）；特设委员会主要做调查和出报告，不能直接推法案。</td><td>众院外交委员会和参院银行委员会分别管出口管制，是真正能改规则的两个；中共问题特设委员会声音大，但靠的是调查和曝光。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:14px">国会手里的工具，从轻到重</h3>
+  <div class="ladder" aria-label="工具从轻到重">
+    <span class="step hit">写信要求说明</span><span class="arr">→</span><span class="step hit">闭门简报</span><span class="arr">→</span><span class="step hit">笔录访谈（宣誓）</span><span class="arr">→</span><span class="step hit">公开听证</span><span class="arr">→</span><span class="step">传票</span><span class="arr">→</span><span class="step">藐视国会 / 移交司法部</span><span class="arr">→</span><span class="step">立法（如塞进国防授权法）</span>
+  </div>
+  <p class="small">加粗框是这件事已经走到的步骤。12/1 的访谈由两个委员会的主席和首席民主党人主持，NBC 报道是闭门、宣誓进行；Meeks 表示笔录访谈不能代替公开听证。传票目前只是被威胁过（众院 11/13），没有发出。</p>
+
+  <h3 style="margin-top:14px">组织架构：卷入这件事的委员会</h3>
+  <p class="small">蓝框 = 这件事里有动作的委员会。“现在”是第 119 届国会；“2027”是按惯例推断的接任者，正式名单要等 1 月公布。</p>
+  <div class="hill">
+    <div class="ch">
+      <div class="hd"><b>众议院</b><span>现多数：共和党 → 2027：民主党（议长预计杰弗里斯）</span></div>
+      <div class="cm in">
+        <div class="nm">外交事务委员会<span class="tagin">在查</span></div>
+        <div class="jur">常设。管外交政策和出口管制立法（BIS 的众院主管委员会）。</div>
+        <div class="ppl"><span>现在主席</span><div>Brian Mast<span class="pr R">R-FL</span></div><span>首席民主党</span><div>Gregory Meeks<span class="pr D">D-NY</span> → 2027 预计主席</div></div>
+        <div class="act">11/4 三主席联名信；11/13 再次要求并威胁传票；12/1 主持黄仁勋笔录访谈，12/2 是法务长 Teter。</div>
+      </div>
+      <div class="cm in">
+        <div class="nm">中共问题特设委员会<span class="tagin">在查</span></div>
+        <div class="jur">特设。调查和出报告，长期盯芯片走私和对华出口。</div>
+        <div class="ppl"><span>现在主席</span><div>John Moolenaar<span class="pr R">R-MI</span></div><span>首席民主党</span><div>Ro Khanna<span class="pr D">D-CA</span>（2026-01 起）</div></div>
+        <div class="act">联名信、再次要求；12/1 与外交委员会一起问话。特设委员会明年是否保留、谁来主持，要等新国会决定。</div>
+      </div>
+      <div class="cm in">
+        <div class="nm">常设情报特别委员会（HPSCI）<span class="tagin">在查</span></div>
+        <div class="jur">监督情报机构，能看机密材料；会多在保密室里开。</div>
+        <div class="ppl"><span>现在主席</span><div>Rick Crawford<span class="pr R">R-AR</span></div><span>首席民主党</span><div>Jim Himes<span class="pr D">D-CT</span> → 2027 预计主席</div></div>
+        <div class="act">联名信的第三位签署人；11/9 听取 CIA 局长和国家情报总监简报后，Himes 说不确定 Alice Huang 是间谍还是被利用的人。12/1 的访谈没有它，Fox 报道共和党方面否认情报委员会被排除。</div>
+      </div>
+      <div class="cm">
+        <div class="nm">司法委员会 / 监督委员会</div>
+        <div class="jur">明年民主党调查政府的主阵地。</div>
+        <div class="ppl"><span>司法</span><div>Jamie Raskin<span class="pr D">D-MD</span>（首席民主党）</div><span>监督</span><div>Robert Garcia<span class="pr D">D-CA</span> → 2027 预计主席</div></div>
+        <div class="act">11/17 Raskin 和 Meeks 写信给卢特尼克的前公司 Cantor Fitzgerald，追问它和英伟达的关系。</div>
+      </div>
+    </div>
+    <div class="ch">
+      <div class="hd"><b>参议院</b><span>现多数：共和党 → 2027：民主党（多数党领袖舒默）</span></div>
+      <div class="cm in">
+        <div class="nm">银行、住房和城市事务委员会<span class="tagin">在查</span></div>
+        <div class="jur">常设。名字像管银行，但参院的出口管制和 BIS 也归它管。</div>
+        <div class="ppl"><span>现在主席</span><div>Tim Scott<span class="pr R">R-SC</span></div><span>首席民主党</span><div>Elizabeth Warren<span class="pr D">D-MA</span> → 2027 预计主席</div></div>
+        <div class="act">11/12 Scott 要求黄仁勋和卢特尼克作证；12/3 公开听证（黄是唯一证人），12/10 卢特尼克。沃伦明年接手后，矛头会更多指向商务部和白宫。</div>
+      </div>
+      <div class="cm">
+        <div class="nm">情报特别委员会（SSCI）</div>
+        <div class="jur">参院这边监督情报机构。</div>
+        <div class="ppl"><span>现在主席</span><div>Tom Cotton<span class="pr R">R-AR</span></div><span>副主席</span><div>Mark Warner<span class="pr D">D-VA</span> → 2027 预计主席</div></div>
+        <div class="act">Cotton 是《芯片安全法》（出口芯片要能验证位置）的推动者；这件事里委员会本身还没有公开动作。</div>
+      </div>
+      <div class="cm">
+        <div class="nm">商务委员会 / 国土安全与政府事务委员会</div>
+        <div class="jur">商务委员会管科技和 AI 政策；国土安全委员会下有常设调查小组。</div>
+        <div class="ppl"><span>商务</span><div>Maria Cantwell<span class="pr D">D-WA</span> → 2027 预计主席</div><span>国土安全</span><div>Maggie Hassan<span class="pr D">D-NH</span> → 2027 预计主席</div></div>
+        <div class="act">明年可能新开的战线。</div>
+      </div>
+      <div class="cm">
+        <div class="nm">个别议员（不代表委员会）</div>
+        <div class="act" style="border:0;padding:0;margin:0">Coons<span class="pr D">D</span> 11/7 承诺调查；Cornyn<span class="pr R">R</span>、Curtis<span class="pr R">R</span> 质问复职依据；Warren<span class="pr D">D</span> 称复职“鲁莽”，Wyden<span class="pr D">D</span> 称 1 月追责；Gallego<span class="pr D">D</span> 要求查宣布前的股票交易。</div>
+      </div>
+    </div>
+  </div>
+  <p class="callout"><b>交易上怎么用：</b>现在的调查是共和党主席发起的，重点是“国家安全有没有被泄露”；1 月以后是民主党主席，重点会转向“白宫和商务部有没有给英伟达开后门”。这意味着英伟达的标题风险不会随着 12/3 听证结束而结束，只会换个方向。</p>
+</section>
+
+<!-- ================= 二、记者 ================= -->
+<section class="card" id="press">
+  <h2>二、记者：谁写了什么，信源大概在哪</h2>
+  <p>华府记者按“条线”（beat）分工：跑白宫的人认识白宫的人，跑情报的人认识情报界的人。所以一篇报道的条线，大致决定了它的信源范围。但这只是推断，记者从不公开信源，同一个人也会从多个部门拿消息。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>记者</th><th>条线</th><th>这件事里写了什么</th><th>信源大概在哪</th><th>怎么读</th></tr></thead>
+    <tbody>
+      <tr><td><b>Marc Caputo</b>、Maria Curi（Axios）</td><td>Caputo 跑特朗普白宫，长期在佛州跑政治；Curi 跑科技政策</td><td>11/11：特朗普 5 月、8 月、11/5 三次批准打击芯片绕道，卢特尼克和 Kessler 一直拖；贝森特在战情室当面质问卢特尼克。11/23：“大到不能倒”，特朗普盟友称黄是“深层政府”的受害者。</td><td>11/11 那篇：参加战情室会议的人（贝森特、国家情报总监 Clayton、Hegseth 一方）。11/23 那篇：特朗普和万斯身边的人。</td><td>11/11 那篇把特朗普写成“三次批准过”的人，把卢特尼克写成拖延者，是内阁内斗：<b>保护总统、甩锅部长</b>。它没有封死救老黄的路，12 天后同一位记者写的就是救援。</td></tr>
+      <tr><td><b>CNN 国安组</b>：Natasha Bertrand、Katie Bo Lillis、Evan Perez、Jennifer Hansler、Kylie Atwood、Kevin Liptak</td><td>Lillis、Bertrand：情报和国安；Perez：司法部和 FBI；Hansler、Atwood：国务院；Liptak：白宫</td><td>11/12：情报还不能证明她是间谍。11/13：春季截获通讯，解除匿名后发现是黄，引出鲁比奥的机密备忘录。11/23：特朗普如何施压董事会。</td><td>多个部门合起来：情报界、司法部、国务院、白宫各一路</td><td>这几位是<b>同一家媒体的联合署名</b>，不是四个部门各自放风。11/12 那篇反而在降温。“情报线记者下场 = 已进入机密简报级别”这个判断本身对。</td></tr>
+      <tr><td><b>NYT</b>：Jonathan Swan、Maggie Haberman、Tripp Mickle、Julian Barnes、Paul Mozur、Ana Swanson</td><td>Swan、Haberman：白宫；Barnes：情报；Mickle：英伟达和科技；Mozur：中国科技；Swanson：贸易和商务部</td><td>10/29 首爆间谍疑云；11/6 备忘录；11/8 鲁比奥备忘录；11/10 空军一号简报；11/11 第二段关系（Kimberly Powell）；11/21 国安部的芯片获取工作组。</td><td>情报界、国务院、白宫，以及公司内部</td><td>这件事的主爆料方。“鲁比奥早就警告过”这条线反复出现，读起来像国务院一方在留底：<b>我们提醒过</b>。</td></tr>
+      <tr><td><b>FT</b>：Demetri Sevastopulo</td><td>华盛顿、美中关系</td><td>11/7：美方认为两人是恋爱关系。当晚法务长去黄家，黄承认。</td><td>美国政府官员</td><td>这一篇是把“社交往来”变成“恋爱关系”的转折点，直接触发了公司内部的调查。</td></tr>
+      <tr><td><b>WSJ</b>：Lingling Wei、Amrith Ramkumar、Robbie Whelan、Alexander Ward</td><td>中国、科技政策、国安</td><td>11/11 董事会准备罢免；11/17 SEC 调查；向国会简报的细节。</td><td>董事会周边、监管、国会</td><td>11/11 晚那篇是“董事会要动手”的第一信号，几小时后就辞职了。</td></tr>
+      <tr><td><b>Reuters</b>：Alexandra Alper、Karen Freifeld、Chris Prentice、Max Cherney</td><td>出口管制、SEC、芯片</td><td>11/12 第二位员工；11/16 远程访问规则；11/20 SEC 查会计；11/25 FBI 与 CIA 有分歧。</td><td>商务部、SEC、公司</td><td>Alper、Freifeld 是出口管制老线，规则细节以他们为准。</td></tr>
+      <tr><td>其他</td><td>—</td><td>Politico（Maggie Miller）：Himes 简报后的发言；The Atlantic（Vivian Salama、Shane Harris）：BIS 探员被调去给卢特尼克当安保；WaPo：Hegseth 讨论用国防生产法（五角大楼否认）；Semafor：特朗普电话加入董事会会议；彭博：董事会没问 Kress 就拍板。</td><td>国会、商务部内部、国防部、白宫、董事会</td><td>The Atlantic 那篇的信源只能是商务部内部，是 BIS 内部不满的信号。</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:14px">读一篇爆料，问四个问题</h3>
+  <ol style="margin:0;padding-left:20px;font-size:14px">
+    <li><b>谁能接触到这份材料？</b>机密备忘录的细节只有看过的人知道；战情室的对话只有在场的人知道。</li>
+    <li><b>这篇把谁写成好人、谁写成坏人？</b>放消息的人很少把自己写成坏人。</li>
+    <li><b>为什么是今天？</b>赶在听证、财报、决定之前放出来，就是想影响那个决定。</li>
+    <li><b>几个信源、几家同时出？</b>“六位知情人士”说明一个阵营在集体发声；几家不同媒体同一天出同一条，说明有人在主动推。</li>
+  </ol>
+</section>
+
+<!-- ================= 三、发酵路径 ================= -->
+<section class="card" id="saga">
+  <h2>三、发酵路径：16 个机构，什么时候被卷进来</h2>
+  <p>每一行是一个机构，每一列是一个阶段。颜色越深，卷入越深。<b>点任意一格</b>看那个阶段它做了什么。</p>
+  <div class="scroll"><div class="mx" id="mx" role="grid" aria-label="机构 × 阶段卷入矩阵"></div></div>
+  <div class="key"><span><i style="background:var(--accent)"></i>主导或关键动作</span><span><i style="background:color-mix(in srgb,var(--accent) 28%,transparent)"></i>有参与</span><span>空白 = 没有公开动作</span></div>
+  <div id="mx-note" aria-live="polite">点一格查看详情。</div>
+  <h3 style="margin-top:14px">每个阶段在发生什么</h3>
+  <div class="scroll"><table class="stack" id="ph-t">
+    <thead><tr><th>阶段</th><th>时间</th><th>发生了什么</th><th>性质变成了</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p class="callout"><b>最值得记住的一点：</b>11/13–11/20 是卷入机构最多的一周，也是股价跌得最狠的一周（11/20 −14%）。到复职那一步，白宫、副总统、司法部、董事会和商务部是同一个周末里一起动的：司法部说“他不是调查对象”，商务部当天把 Megaspeed 列入实体清单，董事会随即复职。这是一笔交换，不是谁单方面赢了。</p>
+</section>
+
+<!-- ================= 四、Gemini ================= -->
+<section class="card" id="gemini">
+  <h2>四、核对 Gemini 那段分析</h2>
+  <p>框架很好用，尤其是“GC 对公司负责，不对 CEO 负责”“国安资产不能套消费股剧本”这两条。但有几处把推断写成了事实，用之前要打折。</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Gemini 的说法</th><th>核对</th><th>依据</th></tr></thead>
+    <tbody>
+      <tr><td>幕僚长从 Wiles 换成 Miller，等于拔掉老黄的保护伞</td><td class="v-warn">事实对，结论要打折</td><td>白宫 11/6 宣布换人，11/9 生效。但 17 天后黄就复职了，保护伞显然还在；换人更多是中期选举失利后的调整。</td></tr>
+      <tr><td>Caputo 背后是佛州共和党和鲁比奥，爆料是“封死退路”</td><td class="v-bad">与报道内容不符</td><td>他 11/11 那篇的靶子是卢特尼克，把特朗普写成批准过三次的人；11/23 他参与署名的是挺黄派叙事。他是进入特朗普圈子的通道，不是某一派的人。</td></tr>
+      <tr><td>Hansler = 国务院、Lillis = 情报界、Perez = 司法部，三条线 72 小时内同步放风，是“跨部门联合围剿”</td><td class="v-warn">条线对，“围剿”不成立</td><td>三人是 CNN 同一组的联合署名。11/12 那篇说情报不能证明她是间谍，是在降温。“几条线同时出现就该换剧本”这个交易直觉是对的。</td></tr>
+      <tr><td>Teter 明知 CEO 撒谎还签字，会吊销执照、面临刑事指控</td><td class="v-warn">方向对，说重了</td><td>律师对公司负有向上报告的义务（SEC 对公司律师有专门规定）。但 Teter 自己在 2025 年 8 月给 BIS 发过邮件，本身也在调查范围内；他的动机首先是证明自己被误导。</td></tr>
+      <tr><td>11 天复职是因为市值跌到 $120.85，华尔街和董事会算清了账</td><td class="v-warn">只说对一半</td><td>跌幅制造了压力，但有记录的直接推手是白宫：特朗普电话加入董事会会议，万斯要保证，司法部表态。董事会公告写的是参考了“美国政府高层的意见”。</td></tr>
+      <tr><td>新云借款利率 11–14%，SEC 盯上了循环交易（round-tripping）</td><td class="v-warn">利率偏旧，SEC 焦点未证实</td><td>CoreWeave 2031 年票据 11/25 收益率约 17.9%。路透只说 SEC 在查会计，据报亚洲相关披露是关注点之一，没有报道说是循环交易。</td></tr>
+      <tr><td>美国守住顶端 5%，中国拿下其余 95% 的日常推理</td><td class="v-bad">数字没有出处</td><td>方向可以用（中国强在开源和价格），但 5% / 95% 是修辞，不要引用。</td></tr>
+      <tr><td>老黄回来 → 加息预期 → Anthropic 立刻破发</td><td class="v-bad">与数据不符</td><td>看板记录 ANT 11/20 收 $88.30（发行价 $83），11/30 收 $106.45；没有找到跌破 $83 的记录。加息预期 11/23 当天确实上升（2 年期 +8bp）。</td></tr>
+      <tr><td>$165 是上方压力、$135–139 和 $120.85 是支撑</td><td class="v-ok">可以参考</td><td>和你图上的水平线一致，属于技术面判断，不是事实核对的范围。</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">另外更正我自己上一轮的一处说法：我说 11/13 的“最后通牒”是参院银行委员会发的，不对。众院三位主席 11/13 确实再次要求并威胁传票，你原文没错；联名信落款 11/4、11/5 公开，你写 11/4 也没错。</p>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://foreignaffairs.house.gov/news/press-releases/media-advisory-jensen-huang-to-appear-before-house-foreign-affairs-and-select-committee-on-ccp">众院外交委员会：12/1 访谈公告</a></li>
+    <li><a href="https://www.nbcnews.com/politics/trump-administration/live-blog/trump-nvidia-jensen-huang-congress-senate-majority-leader-live-updates-rcna612074">NBC：12/1 直播（主持人名单、舒默当选多数党领袖）</a></li>
+    <li><a href="https://www.foxnews.com/live-news/ai-news-jensen-huang-nvidia-capitol-hill-12-1-26">Fox：情报委员会是否被排除</a></li>
+    <li><a href="https://weisradio.com/2026/12/01/cross-party-bickering-precedes-nvidia-ceo-jensen-huangs-interview-on-the-hill/">ABC：Meeks 称访谈不能代替公开听证</a></li>
+    <li><a href="https://letsdatascience.com/news/house-chairs-ask-nvidia-ceo-jensen-huang-for-closed-door-bri-d3ca0fdc">三主席 11/4 联名信</a></li>
+    <li><a href="https://news.bgov.com/artificial-intelligence/nvidias-ousted-ceo-gets-fresh-subpoena-threat-from-house-gop">彭博政府：11/13 再次威胁传票</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/United_States_House_Select_Committee_on_Strategic_Competition_between_the_United_States_and_the_Chinese_Communist_Party">中共问题特设委员会（Khanna 任首席民主党）</a></li>
+    <li><a href="https://www.housingwire.com/articles/warren-senate-banking-chair/">沃伦预计接任参院银行委员会主席</a></li>
+    <li><a href="https://virginiaindependentnews.com/politics/virginia-lawmakers-likely-to-chair-key-congressional-committees-in-2027/">Warner 预计接任参院情报委员会主席</a></li>
+    <li><a href="https://denvergazette.com/2026/11/29/a-look-at-the-key-players-as-democrats-plan-investigations">民主党调查的关键人物（Hassan 等）</a></li>
+    <li><a href="https://www.whitehouse.gov/releases/2026/11/president-trump-names-stephen-miller-as-33rd-white-house-chief-of-staff/">白宫：Miller 接任幕僚长</a></li>
+    <li><a href="https://clashreport.com/world/articles/bessent-confronts-lutnick-over-failure-to-blacklist-megaspeed-7zemfhg8iwf">Axios（转述）：贝森特在战情室质问卢特尼克</a></li>
+    <li><a href="https://fortune.com/2026/11/12/jensen-huang-howard-lutnick-national-security-commerce-department/">Fortune：Axios 三次批准的报道</a></li>
+    <li><a href="https://ktvz.com/politics/cnn-us-politics/2026/11/12/us-intel-isnt-sure-if-businesswoman-spied-on-nvidia-for-china-doesnt-mean-she-wasnt-a-risk-sources-say/">CNN 11/12：情报不能证明她是间谍</a></li>
+    <li><a href="https://keyt.com/politics/cnn-us-politics/2026/11/13/intel-intercepts-implicating-jensen-huang-in-affair-sparked-classified-rubio-memo/">CNN 11/13：截获通讯与鲁比奥备忘录</a></li>
+    <li><a href="https://www.cnn.com/2026/11/23/politics/trump-administration-jensen-huang-reinstated">CNN 11/23：特朗普的施压</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Jensen_Huang_scandal">Wikipedia：事件时间线与引用的报道</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm">英伟达 8-K：复职公告</a></li>
+  </ul>
+</section>
+</main>
+
+<script>
+{
+const PH=[
+ ["P0","2024–2025/10","暗线","商务部 2024 年开始查 Megaspeed；新加坡 2025-02 立案；2025-06 英伟达把 Megaspeed 列入不卖名单；2025-10 NYT 首次报道交往，董事会问黄，黄否认。","出口合规问题"],
+ ["P1","2026 春","进内阁","情报界截获通讯，解除匿名后发现是黄；3/30 鲁比奥机密备忘录发给多位部长；5 月访华途中在空军一号上向特朗普简报，特朗普没有行动。","国家安全问题，但只在内阁里"],
+ ["P2","10/29–11/8","曝光","10/29 NYT 报间谍疑云；11/4 众院三主席联名信；11/5 战情室贝森特质问卢特尼克；11/7 FT 报恋爱关系，法务长当面问；11/8 黄承认出轨，董事会启动调查。","公开丑闻 + 国会介入"],
+ ["P3","11/9–11/12","出局","11/9 特朗普称 FBI 在查，CIA 局长和国家情报总监向国会简报；11/11 第二段关系曝光，董事会当晚接受辞职；11/12 参院银行委员会要求作证。","公司治理危机"],
+ ["P4","11/13–11/20","扩散","贝森特公开施压；马来西亚、新加坡跟进；商务部和司法部宣布 Megaspeed 刑事调查；BIS 发布远程访问规则；SEC、加州总检察长立案；穆迪下调展望；深圳特习会没有结果。","多机构执法 + 监管"],
+ ["P5","11/21–11/25","复职交易","司法部告诉特朗普和万斯黄不是调查对象；特朗普电话加入董事会会议；11/23 复职，同日 Megaspeed 入实体清单；标普负面观察；FBI 和 CIA 对情报含义有分歧。","政治交换"],
+ ["P6","11/27–12/10","问责","英伟达暂停东南亚发货、上线芯片定位工具；12/1 众院访谈、12/2 Teter、12/3 参院公开听证、12/10 卢特尼克作证。","国会问责 + 合规整改"]
+];
+const G=[
+ ["白宫",[
+  ["特朗普 / 白宫",[1,2,2,1,2,2,1],["2025-10 听取简报","5 月空军一号上听取鲁比奥简报，没有行动；带黄访华","11/5 第三次批准打击绕道（Axios）；11/6 宣布 Miller 接任幕僚长","11/9 称 FBI 在查","11/16 不介意复出；11/20 称应给他第二次机会","11/22 电话加入董事会会议；11/23 称是自己说服了董事会","12/1 称黄的表态是“重大表态”"]],
+  ["副总统万斯",[0,0,0,0,0,2,0],["","","","","","向董事会要保证；据 Politico 在复职中起关键作用",""]]]],
+ ["国安部门",[
+  ["国务院（鲁比奥）",[0,2,1,0,0,1,0],["","3/30 机密备忘录；5 月空军一号简报","11/8 NYT 披露备忘录","","","复职后拒绝评论，据报很不满",""]],
+  ["情报界（NSA / CIA / 国家情报总监）",[1,2,1,2,0,1,0],["2024 年起监视 Alice Huang（据 NYT）","春季截获通讯，解除匿名后发现是黄","国家情报总监 Clayton 参与施压卢特尼克（Axios）","11/9 向国会简报","","官员向国会情报幕僚简报：没有证据显示国安部指使；FBI 和 CIA 看法不一",""]],
+  ["财政部（贝森特）",[0,0,2,0,2,1,0],["","","11/5 战情室质问卢特尼克为什么没把 Megaspeed 列入清单","","11/13 指责商务部不作为；11/15 要求从外部找 CEO；推动远程访问规则","11/22 称“他现在是局外人”",""]],
+  ["国防部（Hegseth）",[0,0,1,0,0,1,0],["","","11/5 参与施压卢特尼克","","","据 WaPo 讨论用国防生产法逼董事会（五角大楼否认）",""]]]],
+ ["执法与监管",[
+  ["商务部 / BIS",[2,1,1,0,2,2,2],["2024 立案；2025-06 现场核查；英伟达事务都经副部长 Kessler","特朗普三次批准后仍未执行（Axios）","11/5 被当面质问","","11/16 远程访问规则，与司法部联合声明","11/23 Megaspeed 等 7 家列入实体清单","12/10 卢特尼克到参院作证"]],
+  ["司法部 / FBI",[0,0,0,1,2,2,0],["","","","11/9 特朗普称 FBI 在查；11/12 司法部长 Blanche 称尚未认定是间谍","牵头 Megaspeed 刑事调查","11/21 告诉特朗普和万斯黄不是调查对象；11/24 称英伟达是好企业公民",""]],
+  ["SEC",[0,0,0,0,2,0,1],["","","","","11/17 WSJ 报调查；11/20 路透称焦点是会计","","看是否发出 Wells Notice"]],
+  ["加州总检察长",[0,0,0,0,2,1,0],["","","","","11/19 发出调查传票","复职后称调查继续",""]]]],
+ ["国会",[
+  ["众院三委员会",[0,0,2,1,2,0,2],["","","11/4 联名信，要求 11/18 闭门说明","Himes 听完简报后公开发言","11/13 再次要求并威胁传票；11/17 定在 12/1","","12/1 黄仁勋、12/2 Teter 笔录访谈"]],
+  ["参院（银行委员会及个别议员）",[0,0,1,1,1,1,2],["","","11/7 Coons 承诺调查","11/12 Scott 要求黄和卢特尼克作证","11/18 黄同意出席","两党质疑复职，定 12/3 公开听证","12/3 听证、12/10 卢特尼克"]]]],
+ ["公司与市场",[
+  ["英伟达董事会 / 法务长",[1,0,2,2,2,2,2],["2025-06 列 Megaspeed 入不卖名单；2025-10 问黄，黄否认","","11/7 Teter 当面问；11/8 启动独立调查","11/11 紧急会议接受辞职","11/17 拒绝复职，设国家安全委员会","11/23 一致复职","东南亚暂停发货、芯片定位工具、首席合规官"]],
+  ["评级机构",[0,0,0,0,1,2,0],["","","","","11/18 穆迪下调展望","11/25 标普负面观察，CDS 创纪录",""]]]],
+ ["外国政府",[
+  ["新加坡 / 马来西亚 / 台湾",[2,1,0,0,2,0,1],["新加坡 2025-02 立案、2025-06 扣护照；台湾应美方要求监控她的来访","2026-02 新加坡警告并禁止入境","","","11/13 马来西亚海关查 SpeedMatrix；11/18 马来西亚称所有项目都要守美国规则","","东南亚服务器发货暂停"]],
+  ["中国（外交部 / 国安部）",[0,0,1,0,1,1,0],["","","10/30 外交部称报道毫无根据","","11/17 外交部称新规是经济胁迫；11/19 深圳特习会","11/21 NYT 报国安部有专门的芯片获取工作组",""]]]]
+];
+const mx=document.getElementById('mx'),note=document.getElementById('mx-note');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let h='<div class="h"></div>'+PH.map(p=>`<div class="h">${p[0]}<br>${esc(p[2])}</div>`).join('');
+const cnt=[0,0,0,0,0,0,0];
+G.forEach(([grp,rows])=>{h+=`<div class="g">${esc(grp)}</div>`;rows.forEach(([nm,lv,tx],ri)=>{h+=`<div class="rl">${esc(nm)}</div>`;lv.forEach((v,i)=>{if(v)cnt[i]++;h+=`<button type="button" class="l${v}" data-n="${esc(nm)}" data-p="${i}" data-t="${esc(tx[i]||'')}" aria-label="${esc(nm+' '+PH[i][2])}"${v?'':' tabindex="-1"'}></button>`;});});});
+h+='<div class="ct" style="text-align:left">卷入机构数</div>'+cnt.map(c=>`<div class="ct"><b>${c}</b></div>`).join('');
+mx.innerHTML=h;
+mx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('l0'))return;mx.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');const p=PH[+b.dataset.p];note.innerHTML='';const t=document.createElement('b');t.textContent=`${b.dataset.n} · ${p[0]} ${p[2]}（${p[1]}）`;note.append(t,document.createElement('br'),document.createTextNode(b.dataset.t));});
+document.querySelector('#ph-t tbody').innerHTML=PH.map(p=>`<tr><td><b>${p[0]} ${esc(p[2])}</b></td><td style="white-space:nowrap">${esc(p[1])}</td><td>${esc(p[3])}</td><td>${esc(p[4])}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
