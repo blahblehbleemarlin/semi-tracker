@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>其他半导体公司监管档案</title>
+<style>
+/* 监管追踪子页：与总入口同一套样式；无外部资源，弱网可开。布局：一列阅读流，摘要在前 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+.st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st-1{color:var(--ok)} .st-2{color:var(--accent)} .st-3{color:var(--bad)} .st-4{color:var(--mute)} .st-5{color:var(--warn)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.step{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.step.done{background:var(--line);color:var(--ink)}
+.step.now{border:2px solid var(--bad);color:var(--bad);font-weight:700}
+dl.inv{display:grid;grid-template-columns:8.5em 1fr;gap:8px 14px;margin:0}
+dl.inv dt{font-weight:600;color:var(--mute);font-size:13.5px}
+dl.inv dd{margin:0;max-width:72ch}
+dl.inv dd ul{margin-top:4px}
+@media (max-width:560px){dl.inv{grid-template-columns:1fr;gap:2px}dl.inv dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-20</span></div>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta"><a href="https://blahblehbleemarlin.github.io/semi-tracker/ai-chip-regs.html">← 监管追踪总入口</a></p>
+  <h1>其他半导体公司监管档案</h1>
+  <p class="meta">截至 2026-11-20 · ASML、台积电、美光、博通、Marvell · 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录"><a href="#sum">总览</a><a href="#asml">ASML</a><a href="#tsmc">台积电</a><a href="#mu">美光</a><a href="#avgo">博通</a><a href="#mrvl">Marvell</a><a href="#cn">中国反制</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card" id="srcs">
+  <h2>来源标注说明</h2>
+  <p style="display:flex;flex-wrap:wrap;gap:6px">
+    <span class="st st-1">一手</span>公司文件、政府文件
+    <span class="st st-2">卖方</span>投行研究
+    <span class="st st-3">空头</span>做空机构
+    <span class="st st-4">媒体</span>新闻报道
+    <span class="st st-5">测算</span>我的计算或判断
+  </p>
+</section>
+
+<section class="card lead" id="sum">
+  <h2>总览：谁的监管风险最大</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>公司</th><th>最大的一条监管线</th><th>性质</th><th>中国营收暴露</th><th>方向</th><th>长期杀伤力</th></tr></thead>
+    <tbody>
+      <tr><td><b>ASML</b>（你的持仓）</td><td>美国 MATCH Act：按国家整体管制 DUV，含维修服务</td><td>立法</td><td>2025 年 33%；2026 年预计约 20%</td><td><span class="pill p-new">受损</span></td><td>中-高</td></tr>
+      <tr><td><b>台积电</b></td><td>11/19 代工规则：部分对华出货暂停；另有 Sophgo / 华为旧案</td><td>出口新规 + 执法</td><td>Q3 约 5%（约 23 亿美元）</td><td><span class="pill p-new">受损</span></td><td>低-中</td></tr>
+      <tr><td><b>美光</b></td><td>中国 2023 年禁令，已退出中国数据中心市场</td><td>中国反制</td><td>FY25 中国大陆 7.1%</td><td><span class="pill p-on">相对受益</span>：MATCH 和 1260H 打击长鑫、长江存储</td><td>低</td></tr>
+      <tr><td><b>博通</b></td><td>欧盟对 VMware 授权变更的反垄断审查</td><td>反垄断</td><td>不是主要风险</td><td><span class="pill p-on">相对受益</span>：FCC 可能禁止中国光模块</td><td>低</td></tr>
+      <tr><td><b>Marvell</b></td><td>无具体调查；只有通用的中国风险</td><td>—</td><td>未单独测算</td><td>中性</td><td>低</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:8px">我的判断：这一轮监管收紧里，<b>受损最大的是 ASML</b>（你的持仓），其次是英伟达和 AMD；美光和博通在结构上是受益方。这是你持仓组合里值得注意的地方：三只持仓都在"受损"一侧，没有对冲。</p>
+</section>
+
+<section class="card" id="asml">
+  <h2>ASML</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>监管线</th><th>谁</th><th>阶段</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td>MATCH Act</td><td>美国国会（众院 Baumgartner、参院 Ricketts）</td><td>众院外委会 36–8 通过；进入参院 NDAA 修正案包</td><td>详见<a href="https://blahblehbleemarlin.github.io/semi-tracker/chips-bills.html#match">法案解读页</a>。荷兰政府 11/18 正式反对其域外条款。</td></tr>
+      <tr><td>荷兰出口许可</td><td>荷兰外交部 / 贸易部</td><td>持续执行</td><td>2023 年 9 月起部分 DUV 需要荷兰许可；2023 年底政府部分撤销了 NXT:2050i 和 NXT:2100i 的对华出口许可 <span class="st st-4">媒体</span>。荷兰政府自 2023 年 9 月起不公开 ASML 对华出口明细 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>美方指控先进设备流入中国</td><td>美国政府</td><td>2026 年 6 月报道，ASML 否认</td><td>细节未公开，只有标题级信息 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>中国稀土等反制</td><td>中国商务部</td><td>暂停至 2027-01-10</td><td>间接风险：影响设备供应链，见下方"中国反制"。</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:12px">数字</h3>
+  <ul>
+    <li>2025 年营收 327 亿欧元，中国占 33% <span class="st st-4">媒体</span>；公司预计 2026 年中国占比降到约 20% <span class="st st-4">媒体</span>。</li>
+    <li>Q3 2026 对华销售环比增长 109%，中国占系统销售的比例从 Q2 的 14% 升到 23% <span class="st st-4">媒体</span>。</li>
+    <li>7 月把 2026 年营收指引上调到 430–450 亿欧元 <span class="st st-4">媒体</span>。</li>
+    <li>CFO 认为中国需求在 2027 年及以后仍将强劲 <span class="st st-4">媒体</span>，这和 MATCH Act 的方向直接冲突。</li>
+  </ul>
+  <h3 style="margin-top:12px">敏感性 <span class="st st-5">测算</span></h3>
+  <p>以 2026 年指引中值 440 亿欧元、中国 20% 计，中国营收约 88 亿欧元。如果 MATCH 生效后 2027 年中国新机销售减半，约少 40–45 亿欧元营收，约占 10%。服务收入如果也受限，影响更大；这取决于最终文本是否保留"维修服务以拒绝为原则"。</p>
+</section>
+
+<section class="card" id="tsmc">
+  <h2>台积电</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>监管线</th><th>谁</th><th>阶段</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td>11/19 代工 / 封测规则</td><td>BIS</td><td><span class="pill p-new">已生效</span></td><td>台积电和三星在申请许可期间暂停了对部分中国客户的芯片出货 <span class="st st-4">媒体</span>；据 Reuters，台积电暂停了 16nm 及以下的部分中国设计公司订单，除非客户拿到美国许可 <span class="st st-4">媒体</span>。受影响客户包括小米、OPPO、vivo <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>Sophgo / 华为案</td><td>BIS</td><td><span class="pill p-draft">未见结案报道</span></td><td>2025 年 4 月 Reuters 报道，台积电可能需要支付 10 亿美元或以上罚款，以了结与华为 AI 处理器有关的出口管制调查 <span class="st st-4">媒体</span>。RAND 研究员估计台积电近几年生产了近 300 万颗与 Sophgo 设计吻合、很可能流向华为的芯片 <span class="st st-4">媒体</span>。我没有找到这个案子结案或处罚的公开报道。</td></tr>
+      <tr><td>台湾 N-2 规则</td><td>台湾国科会、经济部</td><td>现行</td><td>只有比台湾最先进制程落后两代的技术可以在海外生产 <span class="st st-1">官方</span>；赴美大额投资仍需审批。</td></tr>
+      <tr><td>232 关税第二阶段</td><td>白宫</td><td>待定</td><td>谈判结束后可能对半导体加征"显著"关税，并配套鼓励美国本土生产的抵减机制 <span class="st st-1">官方</span>。</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:12px">数字</h3>
+  <ul>
+    <li>中国客户占台积电 Q3 净营收 5%，约 23 亿美元，一年前是 8% <span class="st st-4">媒体</span>。规则只卡住其中一部分。</li>
+    <li>新规公布后台积电在台北跌了约 5% <span class="st st-4">媒体</span>。</li>
+  </ul>
+  <p style="margin-top:6px">判断：对营收影响小，最大的不确定性是 Sophgo 旧案会不会在当前严格执法的氛围下重新启动并开出 10 亿美元级别的罚单。</p>
+</section>
+
+<section class="card" id="mu">
+  <h2>美光</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>监管线</th><th>谁</th><th>阶段</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td>中国关键信息基础设施禁令</td><td>中国国家网信办</td><td>2023 年起生效</td><td>网信办认定美光产品存在网络安全风险，禁止关键信息基础设施运营者采购 <span class="st st-4">媒体</span>。美光之后决定停止向中国数据中心供应服务器芯片，但继续供应汽车和手机客户，并继续服务联想等在海外运营数据中心的中国企业 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>HBM 出口管制</td><td>BIS</td><td>2024 年 12 月起</td><td>禁止向中国境内客户和全球范围内中国总部企业出售先进 HBM <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>MATCH Act</td><td>美国国会</td><td>审议中</td><td>据 Reuters，美光是推动国会通过 MATCH Act 的主要力量之一，因为它打击的是长鑫、长江存储使用的设备 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>1260H 清单</td><td>国防部</td><td>2026-06-08 更新</td><td>长江存储、长鑫存储、中芯国际、中际旭创等被列入 <span class="st st-4">媒体</span>。长鑫 8 月起诉国防部 <span class="st st-4">媒体</span>。</td></tr>
+    </tbody>
+  </table></div>
+  <h3 style="margin-top:12px">数字</h3>
+  <ul>
+    <li>FY2024 中国大陆营收约 34 亿美元，占 12% <span class="st st-4">媒体</span>；FY2025 降到 26.4 亿美元，占约 7.1%，含香港为 37.8 亿美元 <span class="st st-4">媒体</span>。</li>
+    <li>FY2026 营收 1331.9 亿美元，FY2025 为 373.8 亿美元 <span class="st st-4">媒体</span>。存储超级周期让中国占比进一步被稀释。</li>
+  </ul>
+  <p style="margin-top:6px">判断：中国风险已经出清。美光在政策上是收紧的受益方，因为管制打击的是它的中国竞争对手。</p>
+</section>
+
+<section class="card" id="avgo">
+  <h2>博通</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>监管线</th><th>谁</th><th>阶段</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td>VMware 授权变更</td><td>欧盟委员会</td><td><span class="pill p-draft">信息请求阶段</span></td><td>欧盟加强审查博通收购 VMware 后的授权变更，向欧洲云厂商发出信息请求；信息请求本身不等于正式立案 <span class="st st-4">媒体</span>。欧洲云厂商协会 CISPE 3 月要求欧盟采取临时措施 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>日本反垄断</td><td>日本公平贸易委员会</td><td><span class="pill p-on">已结案</span></td><td>2026 年 7 月因证据不足结案，未采取行动 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>FCC 光模块禁令草案</td><td>FCC</td><td>草案阶段</td><td>FCC 据报在起草禁止新型号中国光模块进口的措施；中际旭创约占全球数据中心光模块 27% <span class="st st-4">媒体</span>。如果实施，Coherent、Lumentum 和博通可能受益 <span class="st st-4">媒体</span>。</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:6px">判断：博通的监管风险在软件（VMware），不在芯片。这一轮芯片监管对它是净利好：定制 ASIC 客户都是美国云厂商，光模块禁令还可能带来份额。</p>
+</section>
+
+<section class="card" id="mrvl">
+  <h2>Marvell</h2>
+  <ul>
+    <li>没有查到针对 Marvell 的具体调查或立案。</li>
+    <li>10-K 提到，2025 年美方暗示部分对华出口许可要以缴纳 15% 营收为条件，但这些措施没有影响到 Marvell <span class="st st-1">年报</span>。</li>
+    <li>10-Q 提到中国可能通过外资安全审查、技术出口管制、数据出境规则和反垄断并购审查来调查涉华交易 <span class="st st-1">10-Q</span>。这是 Marvell 做并购时的主要风险。</li>
+  </ul>
+  <p style="margin-top:6px">判断：低风险。主要变量是客户（谷歌、亚马逊等）的定制芯片需求，和监管关系不大。</p>
+</section>
+
+<section class="card" id="cn">
+  <h2>中国反制：悬在所有人头上的</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>工具</th><th>当前状态</th><th>可能打谁</th></tr></thead>
+    <tbody>
+      <tr><td>稀土等出口管制（2025 年 10 月一揽子措施）</td><td>中国商务部和海关宣布，六项出口管制措施暂停至 2027-01-10 <span class="st st-4">媒体</span></td><td>设备商（ASML 等）的供应链</td></tr>
+      <tr><td>不可靠实体清单、出口管制管控名单</td><td>11 家美国实体的不可靠实体清单措施、16 家美国实体的出口管制措施再暂停两个月 <span class="st st-4">媒体</span></td><td>美国国防和科技公司</td></tr>
+      <tr><td>反垄断（市场监管总局）</td><td>2025 年 9 月初步认定英伟达收购 Mellanox 违反附加条件，称将进一步调查 <span class="st st-4">媒体</span>；可处上一年销售额 1–10% 的罚款 <span class="st st-4">媒体</span></td><td>英伟达；以及任何需要中国审批并购的公司</td></tr>
+      <tr><td>对 11/19 规则的表态</td><td>商务部 11/17 表示，如果美方一意孤行，中方将采取反制措施，但没说是什么措施 <span class="st st-4">媒体</span></td><td>未定</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:6px">关键日期：<b>2027-01-10</b>，中方多项暂停措施和美方关联方 50% 规则的暂停同一天到期，这天是双方停火的总到期日。</p>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://scmp.com/tech/big-tech/article/3370904/asmls-chip-equipment-sales-china-soar-109-despite-us-export-curb-push">SCMP：ASML 对华销售</a></li>
+    <li><a href="https://ioplus.nl/en/posts/dutch-reject-us-match-act-over-asml-export-controls">IO+：荷兰反对 MATCH Act、ASML 中国占比</a></li>
+    <li><a href="https://www.caixinglobal.com/2026-01-29/asml-expects-china-revenue-drop-following-backlog-fueled-surge-102409285.html">财新：ASML 2026 年中国占比预期</a></li>
+    <li><a href="https://takshashila.org.in/content/blogs/20260717-asml-geopolitical-signal.html">Takshashila：ASML 指引上调</a></li>
+    <li><a href="https://www.communicationstoday.co.in/?p=425766">Communications Today：ASML CFO 对中国需求的看法</a></li>
+    <li><a href="https://dutchnews.nl/2024/01/asml-says-dutch-government-partly-withdrew-export-licence">DutchNews：2023 年许可部分撤销</a></li>
+    <li><a href="https://www.yahoo.com/news/asmls-china-deals-stay-off-121731958.html">Reuters / Yahoo：荷兰不公开 ASML 对华出口明细</a></li>
+    <li><a href="https://www.dutchnews.nl/2026/06/asml-denies-us-accusation-an-advanced-machine-reached-china/">DutchNews：ASML 否认美方指控</a></li>
+    <li><a href="https://casrai.org/news/tsmc-samsung-suspend-china-chip-shipments-bis-rule-2026">CASRAI：台积电、三星暂停出货</a></li>
+    <li><a href="https://aistockwire.com/blog/tsmc-tsm-halts-china-chip-orders-16nm-us-foundry-rule-november-2026">AI Stock Wire：16nm 及以下</a></li>
+    <li><a href="https://hardwaresignal.substack.com/p/230-foundry-licenses-and-hybrid-bonding">Hardware Signal：受影响客户</a></li>
+    <li><a href="https://en.coinotag.com/tsmc-tsm-falls-5-percent-bis-export-rule-china-chips">Coinotag：台积电中国占比</a></li>
+    <li><a href="https://beincrypto.com/tsmc-stock-real-casualty-new-us-chip-rule/">BeInCrypto：台积电股价反应</a></li>
+    <li><a href="https://www.aol.com/news/exclusive-tsmc-could-face-1-155046000.html">Reuters：台积电可能被罚 10 亿美元</a></li>
+    <li><a href="https://finance.yahoo.com/news/exclusive-tsmc-could-face-1-155046294.html">Reuters：RAND 估计近 300 万颗</a></li>
+    <li><a href="https://www.taiwannews.com.tw/en/news/6267804">Taiwan News：N-2 规则</a></li>
+    <li><a href="https://www.thomsonreuters.com/en-us/help/onesource-global-trade/regulatory-insights/2026/january-15th/trump-admin-tariffs-advanced-ai-chips-232.html">Thomson Reuters：232 两阶段</a></li>
+    <li><a href="https://www.tomshardware.com/pc-components/ram/reports-suggest-micron-is-preparing-to-exit-chinas-data-center-memory-market">Tom's Hardware：美光退出中国数据中心</a></li>
+    <li><a href="https://www.inkl.com/news/micron-to-pull-out-of-china-s-server-market-what-s-next-for-mu-stock">Barchart：美光 FY25 中国营收</a></li>
+    <li><a href="https://briefing.com/story-stocks/archive/2025/10/17/micron-holds-steady-amid-exit-from-china-server-market-placing-focus-on-booming-ai-demand-(mu)">Briefing.com：美光 FY24 中国营收</a></li>
+    <li><a href="https://www.storagenewsletter.com/?p=305727">StorageNewsletter：美光 FY26 营收</a></li>
+    <li><a href="https://www.csis.org/analysis/understanding-biden-administrations-updated-export-controls">CSIS：HBM 管制</a></li>
+    <li><a href="https://finance.yahoo.com/sectors/technology/articles/micron-pushes-us-congress-crack-100134923.html">Reuters：美光推动 MATCH Act</a></li>
+    <li><a href="https://techinsights.com/ja/node/61825">TechInsights：1260H 清单更新</a></li>
+    <li><a href="https://evertiq.com/news/2026-08-31-cxmt-sues-pentagon-over-chinese-military-company-designation">Evertiq：长鑫起诉国防部</a></li>
+    <li><a href="https://www.pymnts.com/cpi-posts/broadcoms-vmware-licensing-changes-draw-deeper-eu-antitrust-scrutiny/">PYMNTS：欧盟审查 VMware</a></li>
+    <li><a href="https://money.usnews.com/investing/news/articles/2026-03-19/cloud-industry-group-calls-for-eu-interim-measure-against-broadcom-over-vmware">Reuters：CISPE 申请临时措施</a></li>
+    <li><a href="https://www.mlex.com/mlex/articles/2497014/japan-antitrust-agency-closes-broadcom-software-licensing-probe-without-action">MLex：日本结案</a></li>
+    <li><a href="https://www.eweek.com/news/fcc-chinese-optical-transceiver-ban-ai-data-centers/">eWeek：FCC 光模块禁令草案</a></li>
+    <li><a href="https://electronics360.globalspec.com/article/24080/report-fcc-seeks-to-ban-chinese-optical-transceivers">Electronics360：可能受益的美国厂商</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/0001835632/000110465926060265/tm261486d6_ars.pdf">Marvell 年报</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/0001835632/000183563226000025/mrvl-20260801.htm">Marvell 10-Q</a></li>
+    <li><a href="https://www.sanctionsexpert.com/post/last-week-s-major-developments-in-sanctions-november-9-to-november-13-2026">Sanctions Expert：中方暂停措施延期</a></li>
+    <li><a href="https://www.jurist.org/news/2025/09/china-finds-nvidia-violated-antimonopoly-law-in-preliminary-probe/">JURIST：市场监管总局初步认定</a></li>
+    <li><a href="https://www.datacenterdynamics.com/en/news/chinese-regulator-says-nvidias-mellanox-acquisition-violated-antitrust-law-as-govt-opens-two-separate-chip-probes-ahead-of-china-us-trade-talks/">DCD：罚款区间</a></li>
+    <li><a href="https://mlq.ai/news/china-vows-countermeasures-over-the-new-us-chip-rule-as-the-huang-scandal-fuels-a-push-in-congress-to-block-ai-chip-sales/">MLQ：商务部表态</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 芯片监管追踪</title>
+<style>
+/* 轻量版：无外部字体、无脚本库，弱网也能打开。布局：一列阅读流，摘要在前，细节在后 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-20</span></div>
+<main>
+
+<header style="display:flex;flex-direction:column;gap:6px">
+  <h1>AI 芯片监管追踪：美国 · 马来西亚 · 中国</h1>
+  <p class="meta">截至 2026-11-20 · 总入口：日历、规则总表、马来西亚与中国；公司和法案见子页面 · 从持仓 dashboard 拆出的轻量版 · 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录">
+    <a href="#pages">子页面</a><a href="#cal">日历</a><a href="#sum">结论</a><a href="#kpi">关键数字</a><a href="#rule">BIS 新规</a><a href="#h200">北京与 H200</a><a href="#regs">规则总表</a><a href="#tl">时间线</a><a href="#who">监管方人物</a><a href="#gap">马来西亚的漏洞</a><a href="#cases">案件与公司</a><a href="#hold">对持仓</a><a href="#watch">盯点</a><a href="#src">来源</a>
+  </nav>
+</header>
+
+<section class="card" id="pages">
+  <h2>子页面</h2>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+    <a class="kpi" href="https://blahblehbleemarlin.github.io/semi-tracker/chips-bills.html" style="text-decoration:none;color:inherit"><div class="v">法案解读</div><div class="l">MATCH / AI OVERWATCH / Chip Security，NDAA 通道与持仓情景</div></a>
+    <a class="kpi" href="https://blahblehbleemarlin.github.io/semi-tracker/nvda-governance.html" style="text-decoration:none;color:inherit"><div class="v">英伟达</div><div class="l">调查矩阵、时间线、新领导层评估、指控核查</div></a>
+    <a class="kpi" href="https://blahblehbleemarlin.github.io/semi-tracker/amd-short.html" style="text-decoration:none;color:inherit"><div class="v">AMD</div><div class="l">风险矩阵、Hunterbrook 指控逐条核查、营收拆解</div></a>
+    <a class="kpi" href="https://blahblehbleemarlin.github.io/semi-tracker/semi-regs-others.html" style="text-decoration:none;color:inherit"><div class="v">其他公司</div><div class="l">ASML、台积电、美光、博通、Marvell；中国反制</div></a>
+    <a class="kpi" href="https://blahblehbleemarlin.github.io/semi-tracker/chip-natsec-law.html" style="text-decoration:none;color:inherit"><div class="v">法律解读</div><div class="l">ECRA/EAR、232、CHIPS、COINS、黑名单、FCC、证券法、中国反制法</div></a>
+  </div>
+</section>
+
+<section class="card" id="cal">
+  <h2>催化剂日历（截至 11/20）</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>日期</th><th>事件</th><th>涉及</th></tr></thead>
+    <tbody>
+      <tr><td>约 11/25</td><td>财长贝森特给 Nvidia 董事会的 10 天答复期限（官员表态）</td><td>NVDA</td></tr>
+      <tr><td>12/1</td><td>黄仁勋：众院外委会、情报委、中国特设委闭门笔录访谈</td><td>NVDA</td></tr>
+      <tr><td>12/2</td><td>Nvidia 法务长 Tim Teter 出席同三个委员会</td><td>NVDA</td></tr>
+      <tr><td>12/3（待定）</td><td>参院银行委员会：黄仁勋公开听证原请求日期；Kessler 获邀</td><td>NVDA、BIS</td></tr>
+      <tr><td>12/8–9</td><td>FOMC</td><td>全部</td></tr>
+      <tr><td>12/10</td><td>卢特尼克：参院银行委员会</td><td>商务部、NVDA</td></tr>
+      <tr><td>12 月</td><td>FY2027 NDAA 两院协商：三部芯片法案去留</td><td>NVDA、AMD、ASML</td></tr>
+      <tr><td>2027-01-03</td><td>第 119 届国会结束，未通过法案作废</td><td>全部</td></tr>
+      <tr><td>2027-01-08</td><td>NVDA 集体诉讼首席原告截止</td><td>NVDA</td></tr>
+      <tr><td>12/7</td><td>财政部对外投资新规（COINS 法）意见截止</td><td>投资者</td></tr>
+      <tr><td>2027-01-10</td><td>BIS 关联方 50% 规则暂停到期；中方稀土等六项管制和不可靠实体清单措施的暂停同日到期</td><td>全部，ASML 尤甚</td></tr>
+      <tr><td>2027-01-19</td><td>BIS 远程访问规则征求意见截止</td><td>NVDA、AMD</td></tr>
+      <tr><td>约 2027-02-17</td><td>远程访问规则 90 天过渡期结束</td><td>NVDA、AMD</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card lead" id="sum">
+  <h2>一句话结论</h2>
+  <p>11/19 起，美国把管制从"芯片运到哪里"扩展到了"算力给谁用"。马来西亚从不需要许可的目的地，变成五个需要许可的国家之一；同时，在马来西亚境内把算力租给中国公司也被纳入了许可。吉隆坡的态度是配合、补立法，但不承认已有违规。中国实验室的境外租用通道（月之暗面、字节、阿里）在几天内就开始断裂。</p>
+  <p style="margin-top:8px">合法进口这条路也在收窄。H200 要过两道闸：华盛顿发出口许可，北京批进口。北京只给了小批量放行，约 60 万颗 H200 压在香港等批。Nvidia 在 11/17 财报会上宣布停止向中国出货授权的 Hopper 芯片，Q4 指引里中国数据中心算力收入按零计算。</p>
+</section>
+
+<section class="card" id="kpi">
+  <h2>关键数字</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="v">12M TPP</div><div class="l">许可门槛（单个或互联数据中心合计）；Sidley 估约 300 颗新一代芯片，CNAS 估约 760 颗 H100</div></div>
+    <div class="kpi"><div class="v">90 天</div><div class="l">存量数据中心的过渡期，约到 2027-02-17</div></div>
+    <div class="kpi"><div class="v">2027-01-19</div><div class="l">征求意见截止（共 60 天）</div></div>
+    <div class="kpi"><div class="v">117 / 55</div><div class="l">马来西亚获批数据中心项目 / 已开始运营</div></div>
+    <div class="kpi"><div class="v">$150M</div><div class="l">月之暗面在印尼取消的 B300 租用合同（原预付约 50%）</div></div>
+    <div class="kpi"><div class="v">~1/5</div><div class="l">Nvidia 营收开票地在新加坡的占比（FY 截至 2026-01）</div></div>
+    <div class="kpi"><div class="v">~60 万颗</div><div class="l">压在香港等北京批准的 H200（Reuters，11/5）</div></div>
+    <div class="kpi"><div class="v">$2.4B → 0</div><div class="l">Nvidia 上季（截至 10/25）对华授权 Hopper 销售额；本季起停止</div></div>
+    <div class="kpi"><div class="v">&gt;600 万元</div><div class="l">中国大陆 8 卡 H200 服务器报价（10 月底），约为一年前的 3 倍</div></div>
+  </div>
+</section>
+
+<section class="card" id="rule">
+  <h2>BIS 新规要点："Addressing Remote Access to Advanced Semiconductors"</h2>
+  <ul>
+    <li><b>性质与时间</b>：临时最终规则（IFR），11/16 公布，11/19 登上联邦公报当天生效；征求意见 60 天。</li>
+    <li><b>最终用途许可</b>：如果知道数据中心向总部（或最终母公司）在中国 / D:5 国家 / 澳门的公司提供超过 1200 万 aggregate TPP 的算力，向其出口、再出口或境内转移先进芯片都需要许可。</li>
+    <li><b>不能拆分</b>：通过网络共享资源、负载均衡或数据复制相连的数据中心合并计算门槛，数字链路也算。门槛按绝对算力计算，不按中国客户占比，所以大运营商即使中国客户比例很小也可能需要许可。</li>
+    <li><b>五国目的地许可</b>：印尼、马来西亚、新加坡、泰国、巴西；商务部长可以继续加国家。</li>
+    <li><b>美国总部豁免</b>：收货人或最终用户总部在美国的不需要许可，但出口商要按月申报（§743.10），内容包括交易方和母公司、ECCN、SKU、TPP、数量、日期。</li>
+    <li><b>代工 / 封测</b>：D:1/D:4/D:5 及五国的设计公司无法再推翻"先进制程芯片受管制"的推定；晶圆厂和 OSAT 向非核准设计公司出货需要许可。台积电、三星已暂停部分对华出货先去申请。</li>
+    <li><b>审批标准</b>：逐案审查，会看目的地本国出口管制体系的效力，以及它与 BIS 执法配合的程度。这一条直接决定马来西亚企业拿证的难度。</li>
+    <li><b>同时</b>：正式废除拜登时期的 AI Diffusion Rule（国家分级、Data Center VEU、模型权重管制等）；保留 FDP 规则和 License Exception ACM。</li>
+  </ul>
+</section>
+
+<section class="card" id="h200">
+  <h2>北京与 H200：两道闸门</h2>
+  <div class="grid">
+    <div>
+      <h3>第一道：华盛顿（出口许可）</h3>
+      <ul>
+        <li>2025 年 12 月，特朗普在黄仁勋游说后批准向中国出售 H200，美国政府拿 25% 分成。</li>
+        <li>2026-01-15 BIS 规则：H200 和 AMD MI325X 从"推定拒绝"改为逐案审查。条件：25% 关税、出货量不超过 50% 上限、第三方测试、严格 KYC。</li>
+        <li>美方批准了约 10 家中国公司，包括阿里、腾讯、字节，每家许可上限约 10 万颗。</li>
+        <li><b>正在收紧</b>：The Information（11/19）报道，BIS 副部长 Kessler 曾催促员工加快批准，部分案例中压过了其他部门的反对。黄仁勋 12/1 要到众议院三个委员会作证。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>第二道：北京（进口审批）</h3>
+      <ul>
+        <li>2026 年 1 月中，海关一度被告知不放行 H200。</li>
+        <li>1/28：黄仁勋访华期间，北京批准第一批进口，规模为几十万颗。</li>
+        <li>每笔采购都要国家发改委（NDRC）单独签批。申请方要说明需要多少芯片，以及为什么不能用国产替代。</li>
+        <li>用途限制：H200 只能用于训练，推理要引导到华为昇腾等国产芯片。</li>
+        <li>8 月时，字节和腾讯各自只拿到约 1 万颗。</li>
+        <li>11/5 Reuters：约 60 万颗 H200 存在香港，北京没有批准大规模进口；监管方让企业把大部分货留在香港。</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:12px">北京的逻辑</h3>
+  <p>北京把 H200 当作缓解训练算力短缺的过渡手段，前提是不能削弱自主可控的长期目标。所以采取的是"放一点、卡大头"：批小批量给头部公司训练用，同时用发改委审批、国产芯片配比和国资项目只能用国产芯片的要求，把需求往华为昇腾引。合法通道越窄，灰色市场越贵，这也解释了为什么境外租用（马来西亚、印尼）一度是首选，以及为什么 11/19 新规打击这么直接。</p>
+  <h3 style="margin-top:12px">中国侧监管方</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>机构</th><th>角色</th><th>最新动作</th></tr></thead>
+    <tbody>
+      <tr><td>国家发改委（NDRC）</td><td>H200 每笔采购的审批闸门；全国算力网络规划</td><td>逐案签批，要求论证国产替代为何不够；大批量进口未批</td></tr>
+      <tr><td>海关总署</td><td>执行进口放行</td><td>1 月曾被告知不放行；之后只有小批量入境</td></tr>
+      <tr><td>工信部（MIIT）</td><td>国产 AI 芯片产业政策</td><td>据报目标今年把国产 AI 芯片产量提高到三倍（单一来源，待核实）</td></tr>
+      <tr><td>国资项目要求</td><td>国资数据中心只能用国产 AI 芯片</td><td>2025-11 起；完工不到 30% 的项目要拆掉已装的外国芯片</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">公开报道没有点名中国方面具体负责这件事的官员，所以这里只列机构。</p>
+  <h3 style="margin-top:12px">Nvidia 的应对（11/17 财报后）</h3>
+  <ul>
+    <li>临时 CEO Colette Kress 宣布停止向中国出货授权的 Hopper 芯片（H200 属于这一代）。上季这部分卖了 24 亿美元，本季预期为零。</li>
+    <li>董事会成立了国家安全委员会。</li>
+    <li>中国大厂转向合规产品：字节、阿里、腾讯订购了超过 300 万张 RTX PRO 5500，标价合计超过 350 亿美元（Reuters，10/20）。</li>
+  </ul>
+</section>
+
+<section class="card" id="regs">
+  <h2>规则总表：对马来西亚买家的影响</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>规则 / 措施</th><th>发布方</th><th>状态</th><th>对马来西亚买家意味着什么</th></tr></thead>
+    <tbody>
+      <tr><td>远程访问规则（12M TPP 最终用途许可）</td><td>US BIS</td><td><span class="pill p-new">11/19 生效</span></td><td>给中国 / D:5 / 澳门总部公司提供超过门槛的算力需要许可；存量业务 90 天内必须拿证；要做 KYC，查清客户的最终母公司。</td></tr>
+      <tr><td>五国目的地许可</td><td>US BIS</td><td><span class="pill p-new">11/19 生效</span></td><td>马来西亚现在是需要许可的目的地；美国总部的终端用户豁免，但需要按月申报。非美资数据中心采购先进芯片要排队拿证。</td></tr>
+      <tr><td>EAR 先进计算管制（3A090 / 4A090）</td><td>US BIS</td><td><span class="pill p-chg">已被扩展</span></td><td>dashboard 旧版写的"马来西亚本身不需要许可"已经不成立。</td></tr>
+      <tr><td>BIS 5/31 指引：中国母公司</td><td>US BIS</td><td><span class="pill p-on">生效</span></td><td>最终母公司在中国或澳门的马来西亚公司需要美国许可；已在用的芯片不必停，新订单受限。</td></tr>
+      <tr><td>代工 / 封测推定规则</td><td>US BIS</td><td><span class="pill p-new">11/19 生效</span></td><td>马来西亚设计公司也被列入不能推翻推定的范围；本地封测厂替非核准设计公司出货需要许可。</td></tr>
+      <tr><td>关联方 50% 规则</td><td>US BIS</td><td><span class="pill p-draft">暂停至 2027-01-10</span></td><td>参议员 Cantwell 11/15 致卢特尼克的信确认暂停已延至 2027-01-10。恢复后，实体清单公司持股 50% 以上的子公司也直接受限。</td></tr>
+      <tr class="myrow"><td>《2010 年战略贸易法》许可证（STA 2010）</td><td>马来西亚 MITI</td><td><span class="pill p-on">2025-07-14 起</span></td><td>出口、再出口、转运、过境美国 AI 芯片需要战略贸易许可证，提前 30 天通知。<b>进口不需要许可</b>。</td></tr>
+      <tr class="myrow"><td>数据中心信息披露立法</td><td>马来西亚 数字部 / MITI</td><td><span class="pill p-draft">起草中</span></td><td>要求披露运营方和 hyperscaler 身份、地点、用电量、进口 GPU 数量。目的：确认 GPU 留在本地数据中心使用，而不是转运出境。</td></tr>
+      <tr class="myrow"><td>《数字基础设施（数据中心）法案》</td><td>马来西亚 经济部 / NEAC</td><td><span class="pill p-draft">2027 年提交议会</span></td><td>从电力、水资源、安全和韧性角度管理行业增长；与上面的披露立法是两部法。</td></tr>
+      <tr class="myrow"><td>非 AI 数据中心限制；电力容量照付</td><td>马来西亚 总理 / MITI</td><td><span class="pill p-on">生效</span></td><td>近两年限制非 AI 数据中心新进入；投资者自担输电升级成本；签约的电力容量即使没用完也要付费。</td></tr>
+      <tr class="myrow"><td>向全部 117 个获批项目通知美国规则</td><td>马来西亚 MITI</td><td><span class="pill p-new">11/18 宣布</span></td><td>Johari：数据中心必须遵守美国规则，芯片是战略资产；同时向美方寻求条文澄清。</td></tr>
+      <tr><td>美马贸易协定</td><td>US / Malaysia</td><td><span class="pill p-on">生效</span></td><td>马来西亚承诺与美国出口管制对齐；这一点也是 BIS 审批时"执法配合度"的依据。</td></tr>
+      <tr><td>Nvidia 客户白名单 / 实地核查</td><td>Nvidia</td><td><span class="pill p-on">执行中</span></td><td>先过 Nvidia 合规审查才能买；员工可能上门核查设施、合同和最终用户。CEO 更替后可能更严。</td></tr>
+      <tr><td>Chip Security Act（位置验证）</td><td>美国国会</td><td><span class="pill p-draft">委员会已通过</span></td><td>成为法律后 180 天生效：芯片需要位置验证，发生转移要报告。建议提前建立按序列号的设备台账。</td></tr>
+      <tr><td>Remote Access Security Act</td><td>美国国会</td><td><span class="pill p-draft">众议院已通过</span></td><td>BIS 规则已先行覆盖大部分内容；如果立法通过，会让这套规则更难被下届政府撤销。</td></tr>
+      <tr><td>Section 232 半导体关税</td><td>白宫</td><td><span class="pill p-on">一期生效</span></td><td>目前 25%，只覆盖窄范围芯片，主要影响进口到美国的芯片；对马来西亚买家影响小。</td></tr>
+      <tr><td>H200 / MI325X 对华逐案审批</td><td>US BIS</td><td><span class="pill p-chg">受审视</span></td><td>许可仍在，但 Nvidia 已主动停止出货；Kessler 加速审批被曝光，国会要求加强监督。</td></tr>
+      <tr><td>H200 进口逐笔审批</td><td>中国 发改委 / 海关</td><td><span class="pill p-draft">小批量放行</span></td><td>大规模进口未批，约 60 万颗压在香港；H200 只能用于训练。</td></tr>
+      <tr><td>中国国产芯片要求</td><td>中国政府</td><td><span class="pill p-on">生效</span></td><td>国资项目不能用外国芯片，"卖给中国客户"这条路本身也在收窄。</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:8px">具体交易请以 BIS 和 MITI 官方文件为准，并咨询出口管制律师。</p>
+</section>
+
+<section class="card" id="tl">
+  <h2>时间线（2025–2026，马来西亚与 H200）</h2>
+  <p class="small" style="margin-bottom:6px"><span class="tag t-us">US</span>美国政府 <span class="tag t-my">MY</span>马来西亚 <span class="tag t-cn">CN</span>中国 <span class="tag t-en">EN</span>执法 / 公司</p>
+  <div class="tl">
+    <div class="tli"><span class="dt">2025-05</span><div><span class="tag t-us">US</span><span class="hd">美国宣布不执行 AI Diffusion Rule</span><div class="x">按国家分级的出口框架作废，给经东南亚子公司采购留下了空间。</div></div></div>
+    <div class="tli"><span class="dt">2025-06</span><div><span class="tag t-my">MY</span><span class="hd">MITI 表态：Nvidia 服务器不属于 STA 2010 管制货物</span><div class="x">针对中国公司在马来西亚用 Nvidia 芯片训练大模型的报道，MITI 当时的立场是企业可以自主做商业决定。</div></div></div>
+    <div class="tli"><span class="dt">2025-07-14</span><div><span class="tag t-my">MY</span><span class="hd">马来西亚对美国 AI 芯片出口、转运、过境实行许可</span><div class="x">战略贸易许可证 + 提前 30 天通知；进口不受管。</div></div></div>
+    <div class="tli"><span class="dt">2025-11</span><div><span class="tag t-cn">CN</span><span class="hd">中国要求国资数据中心只用国产 AI 芯片</span><div class="x">完工不到 30% 的项目要拆掉已装的外国芯片。</div></div></div>
+    <div class="tli"><span class="dt">2025-12</span><div><span class="tag t-us">US</span><span class="hd">特朗普批准向中国出售 H200</span><div class="x">黄仁勋游说之后；美国政府拿 25% 分成。</div></div></div>
+    <div class="tli"><span class="dt">2026-01-15</span><div><span class="tag t-us">US</span><span class="hd">BIS：H200 / MI325X 对华改为逐案审查</span><div class="x">25% 关税、50% 出货上限、第三方测试、KYC。</div></div></div>
+    <div class="tli"><span class="dt">2026-01</span><div><span class="tag t-cn">CN</span><span class="hd">中国海关被告知不放行 H200</span><div class="x">事实上的进口封锁。</div></div></div>
+    <div class="tli"><span class="dt">2026-01-28</span><div><span class="tag t-cn">CN</span><span class="hd">北京批准第一批 H200 进口</span><div class="x">规模几十万颗，在黄仁勋访华期间获批；条件是配购一定比例的国产芯片。</div></div></div>
+    <div class="tli"><span class="dt">2026-02-24</span><div><span class="tag t-my">MY</span><span class="hd">安瓦尔：限制非 AI 数据中心新进入</span><div class="x">理由是电网和水资源压力。</div></div></div>
+    <div class="tli"><span class="dt">2026-03</span><div><span class="tag t-en">EN</span><span class="hd">WSJ：字节跳动经 Aolani Cloud 在马来西亚部署约 3.6 万颗 B200</span><div class="x">典型的合法境外租用模式，也正是这次新规的目标。</div></div></div>
+    <div class="tli"><span class="dt">2026-05-31</span><div><span class="tag t-us">US</span><span class="hd">BIS：母公司在中国的实体，无论在哪都需要许可</span><div class="x">堵住了经新马子公司买芯片的路径。</div></div></div>
+    <div class="tli"><span class="dt">2026-05</span><div><span class="tag t-us">US</span><span class="hd">Reuters：美方批准约 10 家中国公司购买 H200</span><div class="x">包括阿里、腾讯、字节，每家许可上限约 10 万颗。</div></div></div>
+    <div class="tli"><span class="dt">2026-08</span><div><span class="tag t-cn">CN</span><span class="hd">发改委对每笔 H200 采购逐案签批</span><div class="x">字节、腾讯各自只拿到约 1 万颗；H200 限训练用，推理引导到国产芯片。</div></div></div>
+    <div class="tli"><span class="dt">2026-08</span><div><span class="tag t-en">EN</span><span class="hd">Nvidia 在新、马、日推出客户白名单</span><div class="x">据 FT，超过一半的现有亚洲客户没有进名单。</div></div></div>
+    <div class="tli"><span class="dt">2026-10-02</span><div><span class="tag t-en">EN</span><span class="hd">司法部起诉加州 CEO，经马来西亚走私超过 3 亿美元</span><div class="x">马来西亚空壳公司做发货人，杭州买家做收货人。</div></div></div>
+    <div class="tli"><span class="dt">2026-10-20</span><div><span class="tag t-en">EN</span><span class="hd">字节、阿里、腾讯订购超过 300 万张 RTX PRO 5500</span><div class="x">合规的降级产品，标价合计超过 350 亿美元（Reuters）。</div></div></div>
+    <div class="tli"><span class="dt">2026-10-15</span><div><span class="tag t-my">MY</span><span class="hd">Johari：数据中心自担输电升级成本，电力容量照付</span><div class="x">例：签 100MW 只用 50MW，剩下的 50MW 也要付费。</div></div></div>
+    <div class="tli"><span class="dt">2026-10-19</span><div><span class="tag t-my">MY</span><span class="hd">NEAC 同意起草《数字基础设施（数据中心）法案》</span><div class="x">2027 年提交内阁和议会。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-05</span><div><span class="tag t-cn">CN</span><span class="hd">Reuters：约 60 万颗 H200 压在香港等北京批准</span><div class="x">只有少量经中间商流入大陆；大陆 8 卡 H200 服务器报价超过 600 万元，约为一年前的 3 倍。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-12</span><div><span class="tag t-en">EN</span><span class="hd">黄仁勋辞去 Nvidia CEO</span><div class="x">起因是他与 Megaspeed 前高管 Alice Huang 的关系，美方怀疑后者是中国情报人员。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-12</span><div><span class="tag t-my">MY</span><span class="hd">Johari：将立法强制数据中心披露 GPU 进口和用电</span><div class="x">由数字部长 Gobind Singh Deo 主导；理由是"有人租了机房、进口了 GPU，却没真正使用，而是转出去了"。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-13</span><div><span class="tag t-my">MY</span><span class="hd">MITI 与海关调查 Speedmatrix（Megaspeed 子公司）</span><div class="x">MITI 强调"从未给它放行"，此前的实地走访只是例行监测。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-13</span><div><span class="tag t-us">US</span><span class="hd">贝森特公开批评商务部对 Megaspeed 限制太晚</span><div class="x">卢特尼克承压，内阁出现分歧。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-16</span><div><span class="tag t-us">US</span><span class="hd">BIS 公布远程访问 IFR；商务部和司法部联合声明</span><div class="x">声明披露：2025 年对 Megaspeed 做过现场核查后已立案刑事调查；Nvidia 2025 年 6 月已把它列入"不卖"名单。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-17</span><div><span class="tag t-en">EN</span><span class="hd">Nvidia 财报：停止向中国出货授权 Hopper 芯片</span><div class="x">临时 CEO Kress：上季对华 24 亿美元，本季预期为零；董事会成立国家安全委员会。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-18</span><div><span class="tag t-my">MY</span><span class="hd">Johari：117 个获批数据中心项目必须遵守美国规则</span><div class="x">同时表示没有看到租户转卖芯片的书面证据，并向美方寻求澄清。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-18</span><div><span class="tag t-en">EN</span><span class="hd">NYT：阿里是 Megaspeed 背后的主要客户和出资方</span><div class="x">Speedmatrix 在柔佛一座由 YTL 建造的数据中心里为阿里运行 Nvidia 芯片；YTL 股价跌 20%。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-19</span><div><span class="tag t-en">EN</span><span class="hd">新规生效；月之暗面取消印尼 1.5 亿美元 B300 租用合同</span><div class="x">原计划明年开始训练 Kimi K4；同时暂停其他交易谈判。Aolani 的 4.8 亿美元贷款也有 5 家银行考虑退出。</div></div></div>
+    <div class="tli hot"><span class="dt">2026-11-19</span><div><span class="tag t-us">US</span><span class="hd">The Information：Kessler 曾压过其他部门反对，加速批准 H200</span><div class="x">BIS 自身的审批尺度成了国会监督对象。</div></div></div>
+    <div class="tli"><span class="dt">2026-12-01</span><div><span class="tag t-us">US</span><span class="hd">黄仁勋到众议院三个委员会作证（预定）</span><div class="x">对华销售和 Megaspeed 会是重点。</div></div></div>
+  </div>
+</section>
+
+<section class="card" id="who">
+  <h2>监管方人物</h2>
+  <div class="grid">
+    <div class="who">
+      <h3>美国</h3>
+      <div class="person us"><b>Howard Lutnick</b><span class="role">商务部长</span><p>规则出自他的部门，但他正处于守势：被批对 Nvidia 对华销售太宽松、对 Megaspeed 动手太晚。后续执法可能偏严以示补救。</p></div>
+      <div class="person us"><b>Jeffrey Kessler</b><span class="role">BIS 副部长（产业与安全）</span><p>具体规则的负责人。今年早些时候主导 H200 对华逐案审批的松绑；据 The Information，他曾压过其他部门反对加速批准。现在本人也在被审视，接下来的许可审批大概率会转严。</p></div>
+      <div class="person us"><b>Scott Bessent</b><span class="role">财政部长</span><p>内阁里的鹰派声音，公开说国务院几个月前就想限制 Megaspeed。有报道称这次措施由财政部和国安会起草。</p></div>
+      <div class="person us"><b>Michael Kratsios</b><span class="role">白宫科技政策办公室主任</span><p>7 月公开指控月之暗面经泰国设施使用 GB300 训练 Kimi K3，引用的是美国情报来源。</p></div>
+      <div class="person us"><b>司法部</b><span class="role">刑事执法</span><p>主导 Megaspeed 刑事调查；2026 年已有多起涉及马来西亚中转的走私起诉。</p></div>
+      <div class="person us"><b>众议院（三个委员会）</b><span class="role">立法监督</span><p>12/1 听取黄仁勋作证；两党都在推动加强对 Nvidia 对华销售的监督。</p></div>
+    </div>
+    <div class="who">
+      <h3>马来西亚</h3>
+      <div class="person my"><b>Datuk Seri Johari Abdul Ghani</b><span class="role">投资、贸易及工业部长（MITI）</span><p>最关键的对接人。路线是"配合但不认罪"：要求 117 个项目合规、推动披露立法，同时坚持没有看到违规证据，还要求美方澄清条文。</p></div>
+      <div class="person my"><b>Gobind Singh Deo</b><span class="role">数字部长</span><p>主导数据中心披露立法；与 MITI 共同管理数据中心专责小组（Data Centre Task Force）。</p></div>
+      <div class="person my"><b>Datuk Seri Anwar Ibrahim</b><span class="role">总理 / 国家经济行动理事会主席</span><p>定下产业方向：只要 AI 数据中心，控制水电压力；《数字基础设施（数据中心）法案》由 NEAC 批准起草。</p></div>
+      <div class="person my"><b>经济部、海关</b><span class="role">执行机构</span><p>经济部负责数据中心法案；海关与 MITI 联合核查芯片是否被再出口。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="gap">
+  <h2>马来西亚制度的漏洞，以及谁在补</h2>
+  <ul>
+    <li><b>进口不管</b>：芯片进入马来西亚不需要任何许可。Speedmatrix 就是自带服务器和芯片入驻的。</li>
+    <li><b>出口才管</b>：2025 年 7 月的许可证只覆盖出口、转运、过境。</li>
+    <li><b>境内租给中国不违法</b>：Johari 的原话是，如果他们买 GPU 是自己在数据中心用，"I cannot see what law we need to use"。</li>
+    <li><b>美国用域外管辖补洞</b>：11/19 规则把"境内租给中国"纳入美国许可，并把马来西亚列为需要许可的目的地。</li>
+    <li><b>马来西亚自己补洞</b>：披露立法要求申报 GPU 数量和用电，用来核对芯片是否还在本地。这也是为了在 BIS 的"执法配合度"评估里得分。</li>
+  </ul>
+  <p class="small" style="margin-top:8px">我的解读：马来西亚的利益是保住数据中心投资（获批 117 个项目），所以会尽量对齐美国，避免整个国家被"一刀切"；但它不会主动认定已有违规，因为那会直接打击 YTL 等本地龙头和外资信心。</p>
+</section>
+
+<section class="card" id="cases">
+  <h2>案件与公司</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>主体</th><th>事件</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>Megaspeed / Speedmatrix</td><td>新加坡云公司及其马来西亚子公司；购入超过 40 亿美元 Nvidia 芯片，涉嫌远程服务中国客户；NYT 称阿里是主要客户和出资方。</td><td>美方刑事调查；马来西亚 MITI 与海关调查中</td></tr>
+      <tr><td>月之暗面</td><td>8 月租用 32 台 B300 服务器（4.32 亿元人民币，据 Bloomberg）；11/19 取消印尼 1.5 亿美元合同。</td><td>被 BIS 调查（K3 之后）</td></tr>
+      <tr><td>字节跳动 / Aolani</td><td>马来西亚约 3.6 万颗 B200；Aolani 4.8 亿美元贷款有 5 家银行考虑退出。</td><td>受 90 天过渡期约束</td></tr>
+      <tr><td>YTL</td><td>建造了 Speedmatrix 所在的柔佛数据中心。</td><td>股价跌 20%</td></tr>
+      <tr><td>Bridge Data Centres</td><td>Speedmatrix 的房东之一，已终止合作。</td><td>已切割</td></tr>
+      <tr><td>Earthmade / Greg Lui</td><td>假冒马来西亚木材公司，超过 3 亿美元走私。</td><td>已起诉</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="hold">
+  <h2>对持仓的影响（我的分析框架）</h2>
+  <div class="grid">
+    <div><h3>NVDA</h3><p>最直接受影响，但中国这块在数字上已经基本出清。对华授权 Hopper 上季 24 亿美元，约占营收 1158 亿美元的 2%；Q4 指引已按零计算，和你 9/22 笔记里"中国只算期权"的处理一致。中国实验室在东南亚的租用需求会被压缩，美国总部豁免会让部署向美国 hyperscaler 集中，影响更多是客户结构和交付地点。真正的风险是治理和政治：CEO 更替、12/1 国会作证、新加坡开票营收的质量。香港约 60 万颗 H200 的货权归属没有公开，如果有一部分在 Nvidia 或渠道手里，要看存货科目有没有减值。</p></div>
+    <div><h3>AMD</h3><p>方向相同：MI325X 和 H200 同属逐案审查，但中国和东南亚租用业务的敞口小得多。不过 AMD 本周自己也大跌（你记录的做空报告尚未独立核实），不能简单当作 Nvidia 的避风港。</p></div>
+    <div><h3>ASML</h3><p>间接影响。代工和封测规则会倒逼中国本土产能，短期对中国区 DUV 需求可能是支撑；但美国扩大设备管制的概率也在上升。这条是推断，需要后续验证。</p></div>
+  </div>
+</section>
+
+<section class="card" id="watch">
+  <h2>要盯的</h2>
+  <ul>
+    <li><b>12/1</b>：黄仁勋在众议院三个委员会作证，看是否引出新的对华销售限制。</li>
+    <li>北京是否批准香港那批 H200 的大规模进口，或者干脆让它们滞留。</li>
+    <li>BIS 是否撤回或冻结 H200 对华许可；Kessler 的去留。</li>
+    <li><b>约 2027-02-17</b>：90 天过渡期结束，存量数据中心必须拿到许可。</li>
+    <li><b>2027-01-10</b>：关联方 50% 规则暂停到期，看是否恢复。</li>
+    <li><b>2027-01-19</b>：征求意见截止，规则文本可能修改。</li>
+    <li>BIS 实际批了多少许可、批给谁："逐案审查"有多严。</li>
+    <li>马来西亚披露立法的文本：GPU 是否要逐台申报，是否要求序列号。</li>
+    <li>Nvidia 10-Q 中按开票地区（新加坡、台湾、中国）的营收。</li>
+    <li>Speedmatrix 调查结论，以及是否牵出其他马来西亚运营商。</li>
+    <li>参议院对 Remote Access Security Act 和 Chip Security Act 的进度。</li>
+  </ul>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://www.gtlaw.com/en/insights/2026/11/bis-interim-final-rule-targets-remote-access-to-advanced-semiconductors-rescinds-ai-diffusion-rule">Greenberg Traurig：BIS IFR 条款解读</a></li>
+    <li><a href="https://www.ashurstperkinscoie.com/en/insights/bis-issues-interim-final-rule-restricting-remote-access-to-advanced-us-ai-chips/">Ashurst Perkins Coie：固定门槛与中国客户占比</a></li>
+    <li><a href="https://the-decoder.com/chinese-tech-firms-face-a-double-hit-as-chip-shipments-stop-and-overseas-cloud-access-disappears/">The Decoder：月之暗面、台积电/三星、阿里/YTL</a></li>
+    <li><a href="https://www.cryptopolitan.com/moonshot-drops-indonesia-nvidia-deal/">Cryptopolitan：月之暗面取消印尼合同（CNAS 换算）</a></li>
+    <li><a href="https://www.freemalaysiatoday.com/category/nation/2026/11/18/malaysia-seeks-us-clarification-on-new-ai-chip-restrictions">FMT：马来西亚寻求美方澄清</a></li>
+    <li><a href="https://theedgemalaysia.com/node/825488">The Edge：披露立法（Johari、Gobind）</a></li>
+    <li><a href="https://www.thestar.com.my/business/business-news/2026/11/13/miti-never-cleared-megaspeed-speedmatrix-says-data-centre-visits-part-of-routine-monitoring">The Star：MITI 从未放行 Megaspeed/Speedmatrix</a></li>
+    <li><a href="https://fourweekmba.com/ai-malaysia-weighs-law-on-nvidia-class-gpus-at-47b-of-ai-sites/">FourWeekMBA：117 个项目中 55 个已运营</a></li>
+    <li><a href="https://bernama.com/en/news.php?id=2620779">Bernama：输电成本与电力容量照付</a></li>
+    <li><a href="https://www.bernama.com/tv/news.php?id=2526940">Bernama：限制非 AI 数据中心</a></li>
+    <li><a href="https://thehill.com/policy/technology/6222897-bis-limits-remote-computing-exports/amp/">The Hill：卢特尼克承压、黄仁勋辞职</a></li>
+    <li><a href="https://justthenews.com/nation/technology/commerce-department-issues-rule-limiting-other-countries-access-americas-advanced">Just the News：贝森特批评商务部</a></li>
+    <li><a href="https://www.gpb.org/news/2026/11/16/us-tightens-controls-on-remote-access-ai-technology-amid-nvidia-fallout">NPR/GPB：商务部和司法部联合声明</a></li>
+    <li><a href="https://theedgemalaysia.com/node/824860">The Edge / Reuters：60 万颗 H200 压在香港</a></li>
+    <li><a href="https://aiweekly.co/alerts/nvidia-h200s-pile-up-in-hong-kong-as-beijing-withholds-imports">AI Weekly：每家 10 万颗许可上限，监管让企业把货留在香港</a></li>
+    <li><a href="https://unite.ai/roughly-600-000-nvidia-h200s-idle-in-hong-kong-amid-beijings-import-hold">Unite.AI：大陆 H200 服务器报价、RTX PRO 5500 订单</a></li>
+    <li><a href="https://thenextweb.com/news/nvidia-h200-china-exports-commerce-kessler-the-information">TNW：Kessler 加速审批（The Information）、Nvidia 停售、12/1 作证</a></li>
+    <li><a href="https://www.brecorder.com/news/amp/40404482">Business Recorder / Reuters：北京批准第一批 H200（1/28）</a></li>
+    <li><a href="https://www.techtimes.com/articles/325078/20260820/nvidia-h200-chips-enter-china-13-quota-beijing-not-washington-controls-rest.htm">Tech Times：发改委逐笔签批</a></li>
+    <li><a href="https://introl.com/blog/bis-export-policy-h200-mi325x-china-case-by-case-2026">Introl：BIS 1/15 规则条件</a></li>
+    <li><a href="https://www.thestandard.com.hk/innovation/article/348050/Chinas-Moonshot-AI-rents-Nvidia-advanced-chips-in-432m-yuan-contracts-Bloomberg">The Standard：月之暗面租用 B300（Bloomberg）</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

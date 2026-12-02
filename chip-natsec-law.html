@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>芯片与国家安全法律解读</title>
+<style>
+/* 监管追踪子页：与总入口同一套样式；无外部资源，弱网可开。布局：一列阅读流，摘要在前 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+.st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st-1{color:var(--ok)} .st-2{color:var(--accent)} .st-3{color:var(--bad)} .st-4{color:var(--mute)} .st-5{color:var(--warn)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.step{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.step.done{background:var(--line);color:var(--ink)}
+.step.now{border:2px solid var(--bad);color:var(--bad);font-weight:700}
+dl.inv{display:grid;grid-template-columns:8.5em 1fr;gap:8px 14px;margin:0}
+dl.inv dt{font-weight:600;color:var(--mute);font-size:13.5px}
+dl.inv dd{margin:0;max-width:72ch}
+dl.inv dd ul{margin-top:4px}
+@media (max-width:560px){dl.inv{grid-template-columns:1fr;gap:2px}dl.inv dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-20</span></div>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta"><a href="https://blahblehbleemarlin.github.io/semi-tracker/ai-chip-regs.html">← 监管追踪总入口</a></p>
+  <h1>芯片与国家安全法律解读</h1>
+  <p class="meta">截至 2026-11-20 · 已生效的法律和规则（在审法案见<a href="https://blahblehbleemarlin.github.io/semi-tracker/chips-bills.html">法案解读页</a>）· 公开信息整理，非法律意见</p>
+  <nav aria-label="目录"><a href="#map">法律地图</a><a href="#rank">重要性排名</a><a href="#ecra">ECRA / EAR</a><a href="#ieepa">IEEPA</a><a href="#s232">232 关税</a><a href="#chips">CHIPS 护栏</a><a href="#coins">对外投资</a><a href="#lists">黑名单体系</a><a href="#fcc">FCC</a><a href="#sec">证券法</a><a href="#allies">盟友</a><a href="#china">中国</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card" id="srcs">
+  <h2>来源标注说明</h2>
+  <p style="display:flex;flex-wrap:wrap;gap:6px">
+    <span class="st st-1">一手</span>法律原文、政府网站
+    <span class="st st-2">律所</span>律所和智库解读
+    <span class="st st-4">媒体</span>新闻报道
+    <span class="st st-5">判断</span>我的解读
+  </p>
+</section>
+
+<section class="card lead" id="map">
+  <h2>法律地图：一张图看懂美国管半导体的六种手段</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>管什么</th><th>法律</th><th>执行机构</th><th>典型工具</th><th>最近一次用在半导体上</th></tr></thead>
+    <tbody>
+      <tr><td><b>卖出去</b>（出口）</td><td>《2018 年出口管制改革法》（ECRA）→ 出口管理条例（EAR）</td><td>商务部 BIS；司法部起诉</td><td>管制清单、实体清单、外国直接产品规则、最终用途规则</td><td>11/19 远程访问规则</td></tr>
+      <tr><td><b>买进来</b>（进口）</td><td>《1962 年贸易扩展法》232 条</td><td>总统、商务部</td><td>以国家安全为由加征关税</td><td>2026-01-14 第 11002 号公告</td></tr>
+      <tr><td><b>补贴</b></td><td>《2022 年芯片与科学法》（CHIPS）</td><td>商务部 CHIPS 办公室</td><td>补贴附带护栏，违反可追回</td><td>持续执行</td></tr>
+      <tr><td><b>投出去</b>（对外投资）</td><td>COINS 法（FY26 NDAA）</td><td>财政部</td><td>禁止或申报对华半导体、AI 投资</td><td>2026-10-26 新规提案</td></tr>
+      <tr><td><b>点名</b>（黑名单）</td><td>多部法律</td><td>商务部、国防部、财政部</td><td>实体清单、1260H 清单、制裁名单</td><td>2026-06-08 1260H 更新</td></tr>
+      <tr><td><b>入网</b>（通信设备）</td><td>《安全可信通信网络法》等</td><td>FCC</td><td>受管控清单，拒发设备认证</td><td>光模块禁令草案</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">外加一条适用于所有上市公司的"兜底"法律：证券法。这次 SEC、加州 AG 和集体诉讼查英伟达，用的都是它。</p>
+</section>
+
+<section class="card" id="rank">
+  <h2>对你的持仓，哪部法律最重要 <span class="st st-5">判断</span></h2>
+  <div class="scroll"><table>
+    <thead><tr><th>排名</th><th>法律</th><th>NVDA</th><th>AMD</th><th>ASML</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>ECRA / EAR</td><td>高</td><td>中</td><td>高</td><td>所有出口管制规则的母法；11/19 新规、对华许可、实体清单都出自它。</td></tr>
+      <tr><td>2</td><td>FY27 NDAA 里的芯片法案</td><td>中</td><td>中</td><td>高</td><td>MATCH Act 会把 EAR 的手伸到荷兰设备上。</td></tr>
+      <tr><td>3</td><td>中国的反制法律</td><td>中</td><td>中</td><td>中</td><td>稀土管制、反垄断、网信办审查都可以随时重启。</td></tr>
+      <tr><td>4</td><td>证券法</td><td>中</td><td>低</td><td>低</td><td>英伟达目前多条调查的法律基础。</td></tr>
+      <tr><td>5</td><td>232 关税</td><td>低</td><td>低</td><td>低</td><td>第一阶段范围很窄；第二阶段可能扩大到设备，届时 ASML 也要看。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="ecra">
+  <h2>① ECRA 与 EAR：一切出口管制的母法</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>ECRA（50 U.S.C. §§ 4801–4852）授权商务部制定出口管理条例（EAR，15 CFR 730–774），决定哪些物品、技术、软件出口需要许可。</dd>
+    <dt>谁执行</dt><dd>商务部工业与安全局（BIS）制定规则、发许可、做行政执法；刑事案件由司法部起诉。</dd>
+    <dt>四个最常用的工具</dt><dd>
+      <ul>
+        <li><b>商业管制清单编码</b>：例如 3A090（先进芯片）、4A090（含先进芯片的计算机），决定哪些芯片受管。</li>
+        <li><b>实体清单</b>：被列入的公司，任何受 EAR 管辖的东西卖给它都需要许可，审批原则通常是拒绝。浪潮就是 2025 年 3 月被列入的。</li>
+        <li><b>外国直接产品规则（FDPR）</b>：用了美国技术或设备在海外生产的产品，也可能受 EAR 管辖。这就是美国能管到台积电给华为代工的法律依据。</li>
+        <li><b>最终用途 / 最终用户规则</b>：不看产品，看用途和用户。11/19 的"向中国总部公司提供超过 1200 万 TPP 算力需要许可"就属于这一类。</li>
+      </ul></dd>
+    <dt>罚则</dt><dd>刑事：每项违规最高 20 年监禁、100 万美元罚款，或二者并处。行政：截至 2025-01-15，每项违规最高 374,474 美元或交易额的两倍，取其高者，每年按通胀调整 <span class="st st-1">BIS</span>。另可剥夺出口权利，最长 10 年 <span class="st st-1">BIS</span>。</dd>
+    <dt>执法力度</dt><dd>2025 日历年 BIS 罚款约 3.24 亿美元，是 2024 年（约 1600 万美元）的 18 倍 <span class="st st-1">BIS 年报</span>。越来越多的罚款接近法定上限 <span class="st st-2">CSIS</span>。</dd>
+    <dt>为什么"两倍交易额"很关键</dt><dd>对大公司来说，每项 37 万美元不算什么，但"两倍交易额"没有上限。台积电 Sophgo 案之所以可能罚到 10 亿美元以上，就是因为 EAR 允许罚到违规交易额的两倍 <span class="st st-4">媒体</span>。</dd>
+    <dt>对持仓</dt><dd>英伟达、AMD 的对华和东南亚出货都靠这部法律的许可；ASML 虽然是荷兰公司，但设备里有美国零部件和技术，美国可以通过 FDPR 和最低含量规则管到它。</dd>
+  </dl>
+</section>
+
+<section class="card" id="ieepa">
+  <h2>② IEEPA：紧急状态下的经济权力</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>《国际紧急经济权力法》授权总统在宣布国家紧急状态后，管制与特定外国威胁相关的经济交易。财政部制裁（OFAC）主要依据它。</dd>
+    <dt>和芯片的关系</dt><dd>BIS 的处罚依据同时包括违反 ECRA 和违反 IEEPA <span class="st st-1">BIS</span>；涉及制裁对象（比如俄罗斯）的芯片出口，往往两部法律一起用。</dd>
+    <dt>罚则</dt><dd>刑事最高 100 万美元和 20 年监禁 <span class="st st-1">BIS</span>。</dd>
+  </dl>
+</section>
+
+<section class="card" id="s232">
+  <h2>③ 232 条：以国家安全为由的进口关税</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>《1962 年贸易扩展法》232 条：如果商务部调查认定某种进口商品"数量或情形威胁到国家安全"，总统可以"调整进口"，通常是加关税 <span class="st st-1">国会研究处</span>。</dd>
+    <dt>现在怎么用</dt><dd>2026-01-14 特朗普签署第 11002 号公告，用 232 实施"芯片安排"里的 25% 收费 <span class="st st-1">国会研究处</span>：对特定先进芯片征收 25% 从价关税，包括英伟达 H200 和 AMD MI325X，1/15 生效 <span class="st st-2">Thomson Reuters</span>。如果进口是为了支持美国本土技术供应链建设，就不征这笔关税 <span class="st st-1">联邦公报</span>。</dd>
+    <dt>两阶段</dt><dd>第一阶段是现在这个窄范围的 25%；第二阶段在贸易谈判结束后，可能对半导体及其衍生品加征"显著"关税，并配套抵减机制鼓励美国本土生产 <span class="st st-2">Thomson Reuters</span>。</dd>
+    <dt>判断 <span class="st st-5">判断</span></dt><dd>这个 25% 本质上是对华 H200 销售的"分成"换了一个法律外壳（出口前芯片要先进口到美国）。第二阶段如果把半导体设备也纳入，ASML 对美出口会受影响，这是一个尚未定价的风险。</dd>
+  </dl>
+</section>
+
+<section class="card" id="chips">
+  <h2>④ CHIPS 法：补贴附带的护栏</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>《2022 年芯片与科学法》提供近 390 亿美元直接补贴和 750 亿美元贷款及担保，支持美国本土芯片制造 <span class="st st-2">Crowell</span>。</dd>
+    <dt>两条护栏</dt><dd>
+      <ul>
+        <li><b>扩产追回</b>：拿到补贴的公司，在获补贴后 10 年内不得在受关注国家（主要是中国）扩大半导体产能，扩产超过 10% 即触发 <span class="st st-4">媒体</span>，违反可追回全部补贴 <span class="st st-1">NIST</span>。</li>
+        <li><b>技术合作限制</b>：不得与受关注的外国实体开展涉及国家安全的联合研究或技术授权 <span class="st st-1">商务部</span>。</li>
+      </ul></dd>
+    <dt>谁受影响</dt><dd>台积电、三星、美光、英特尔等拿了补贴的制造商。英伟达、AMD 是设计公司，不直接受影响。</dd>
+    <dt>判断 <span class="st st-5">判断</span></dt><dd>护栏比 EAR 更宽 <span class="st st-2">Crowell</span>，意味着拿补贴的公司在中国的扩产计划实际上被锁死。这也是三星、SK 海力士中国工厂的长期隐患。</dd>
+  </dl>
+</section>
+
+<section class="card" id="coins">
+  <h2>⑤ COINS 法：管美国资本投向中国</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>《2025 年全面对外投资国家安全法》（COINS 法）作为 FY2026 NDAA 的一部分，于 2025-12-18 成为法律，要求财政部修订 2025-01-02 生效的对外投资规则 <span class="st st-2">Sidley</span>。</dd>
+    <dt>管什么</dt><dd>禁止或要求申报美国人对受关注国家的半导体与微电子、AI、量子等领域的投资；法案明确提到高性能计算和超级计算 <span class="st st-2">White &amp; Case</span>。受关注国家从中国（含港澳）扩大到古巴、伊朗、朝鲜、俄罗斯和委内瑞拉 <span class="st st-2">Orrick</span>。</dd>
+    <dt>最新进展</dt><dd>财政部 2026-10-26 发布实施规则提案，意见截止 2026-12-07；规则尚未生效 <span class="st st-2">Akin</span>。</dd>
+    <dt>对持仓 <span class="st st-5">判断</span></dt><dd>直接影响的是投资者和基金，不是芯片公司的营收。但它锁死了"美国资本扶持中国芯片"这条路，长期看有利于美国设计公司的份额。</dd>
+  </dl>
+</section>
+
+<section class="card" id="lists">
+  <h2>⑥ 黑名单体系：别搞混几张名单</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>名单</th><th>谁维护</th><th>后果</th><th>半导体相关例子</th></tr></thead>
+    <tbody>
+      <tr><td>实体清单</td><td>商务部 BIS</td><td>出口需要许可，通常拒绝；<b>直接影响卖货</b></td><td>华为、中芯国际、长江存储、浪潮</td></tr>
+      <tr><td>1260H "中国军事企业"清单</td><td>国防部</td><td>国防部不能与其签新合同；<b>不直接禁止商业销售</b></td><td>2026-06-08 更新到 188 家，包括长江存储、长鑫、中芯国际、中际旭创 <span class="st st-4">媒体</span></td></tr>
+      <tr><td>FCC 受管控清单</td><td>FCC</td><td>不发设备认证，等于禁止在美国进口和销售 <span class="st st-4">媒体</span></td><td>华为、中兴、海康威视；光模块在考虑中</td></tr>
+      <tr><td>OFAC 制裁名单</td><td>财政部</td><td>冻结资产、禁止交易；最严</td><td>主要针对俄罗斯、伊朗相关实体</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">例子：长鑫被列入 1260H 后，只是不能和五角大楼签合同，商业芯片销售仍可继续 <span class="st st-4">媒体</span>；它 8 月仍起诉国防部要求除名，看重的是声誉影响。</p>
+</section>
+
+<section class="card" id="fcc">
+  <h2>⑦ FCC 受管控清单：通信设备的"入网许可"</h2>
+  <dl class="inv">
+    <dt>法律</dt><dd>《2019 年安全可信通信网络法》授权 FCC 建立受管控清单；《2021 年安全设备法》要求 FCC 不得为清单上的设备发放认证 <span class="st st-2">CSIS</span>。</dd>
+    <dt>新变化</dt><dd>2026 年 7 月 22 日，FCC 通过新规，涉及含清单企业所产"逻辑硬件组件"的产品 <span class="st st-2">Akin</span>。据 Reuters 8 月 4 日报道，FCC 在起草措施，阻止新型号中国制光模块进口 <span class="st st-4">媒体</span>。</dd>
+    <dt>对半导体</dt><dd>中际旭创约占全球数据中心光模块 27%，6 月已被列入国防部 1260H 清单 <span class="st st-4">媒体</span>。如果禁令实施，Coherent、Lumentum、博通可能受益 <span class="st st-4">媒体</span>；英伟达的网络业务供应链也要调整。</dd>
+  </dl>
+</section>
+
+<section class="card" id="sec">
+  <h2>⑧ 证券法：所有调查的"兜底"</h2>
+  <dl class="inv">
+    <dt>是什么</dt><dd>《1934 年证券交易法》10(b) 条和 10b-5 规则禁止在证券交易中做出重大虚假陈述或隐瞒重大信息；州法律（如加州公司证券法）有类似规定。</dd>
+    <dt>为什么重要</dt><dd>出口管制只能由联邦政府执行，但证券法可以被 SEC、州检察长和股东同时使用。所以一件出口管制的事，往往会同时变成三条证券法的线，英伟达现在就是这样。</dd>
+    <dt>罚则</dt><dd>SEC 民事调查的结果可能是不了了之、带罚款或整改承诺的和解，少数情况下是高管任职禁令 <span class="st st-4">媒体</span>；股东诉讼通常以和解赔偿结束。</dd>
+  </dl>
+</section>
+
+<section class="card" id="allies">
+  <h2>⑨ 盟友的法律</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>地区</th><th>法律 / 规则</th><th>要点</th></tr></thead>
+    <tbody>
+      <tr><td>荷兰</td><td>国家出口管制清单</td><td>美国施压后，荷兰把 ASML 的 DUV 列入国家出口管制清单，对华出口需要许可；只有最先进的 EUV 受欧盟层面限制 <span class="st st-4">媒体</span>。荷兰坚持出口管制是国家主权，正式反对 MATCH Act 的域外条款 <span class="st st-4">媒体</span>。</td></tr>
+      <tr><td>台湾</td><td>《产业创新条例》第 22 条</td><td>大额海外投资需要经济部批准 <span class="st st-4">媒体</span>；现行 N-2 规则只允许落后两代的制程在海外生产 <span class="st st-1">官方</span>。</td></tr>
+      <tr><td>马来西亚</td><td>《2010 年战略贸易法》</td><td>出口、转运、过境美国 AI 芯片需要许可；进口不管。详见总入口。</td></tr>
+      <tr><td>日本</td><td>《外汇及外国贸易法》</td><td>2023 年起管制部分先进芯片制造设备出口 <span class="st st-5">背景知识，本次未核实最新状态</span>。本轮没有检索到新动作。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="china">
+  <h2>⑩ 中国的反制法律工具箱</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>法律 / 工具</th><th>执行机构</th><th>用过的例子</th><th>现在的状态</th></tr></thead>
+    <tbody>
+      <tr><td>《出口管制法》（2020）+ 两用物项清单</td><td>商务部、海关</td><td>2023–2026 年对镓、稀土等至少七种材料实施出口管制 <span class="st st-2">CFR</span></td><td>2025 年 10 月一揽子措施暂停至 2027-01-10 <span class="st st-4">媒体</span></td></tr>
+      <tr><td>不可靠实体清单</td><td>商务部</td><td>美国国防科技企业</td><td>11 家企业的措施暂停，但仍在清单上，每笔交易需审批 <span class="st st-4">媒体</span></td></tr>
+      <tr><td>《反垄断法》</td><td>市场监管总局</td><td>2025 年 9 月初步认定英伟达违反 Mellanox 收购附加条件 <span class="st st-4">媒体</span></td><td>罚款可达上一年销售额的 1–10% <span class="st st-4">媒体</span>；后续未见处罚</td></tr>
+      <tr><td>网络安全审查</td><td>国家网信办</td><td>2023 年禁止关键信息基础设施采购美光产品 <span class="st st-4">媒体</span></td><td>美光已退出中国数据中心市场</td></tr>
+      <tr><td>反倾销调查</td><td>商务部</td><td>2025 年 9 月对美国部分模拟芯片发起调查，涉及德州仪器、安森美等 <span class="st st-4">媒体</span></td><td>—</td></tr>
+      <tr><td>《反外国制裁法》（2021）</td><td>国务院各部门</td><td>报复配合外国制裁的个人和组织</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:8px"><b>判断</b> <span class="st st-5">判断</span>：中国目前对 11/19 规则只有口头警告。真正的牌是 2027-01-10 到期的那批暂停措施：如果届时不再延期，稀土管制会直接打到设备商和芯片制造的供应链。</p>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://www.bis.gov/enforcement/penalties">BIS：罚则</a></li>
+    <li><a href="https://media.bis.gov/enforcement/penalties">BIS：剥夺出口权利</a></li>
+    <li><a href="https://www.bis.gov/media/documents/fy2025-bis-annual-report.pdf">BIS FY2025 年报</a></li>
+    <li><a href="https://www.csis.org/analysis/trump-administration-ratchets-export-control-penalties">CSIS：执法力度上升</a></li>
+    <li><a href="https://www.taiwannews.com.tw/en/news/6080459">Taiwan News：两倍交易额与台积电</a></li>
+    <li><a href="https://www.congress.gov/crs-product/LSB11409">国会研究处：芯片出口管制与关税的法律依据</a></li>
+    <li><a href="https://www.thomsonreuters.com/en-us/help/onesource-global-trade/regulatory-insights/2026/january-15th/trump-administration-imposes-tariffs-on-advanced-a">Thomson Reuters：232 关税</a></li>
+    <li><a href="https://www.federalregister.gov/documents/full_text/xml/2026/01/20/2026-01052.xml">联邦公报：第 11002 号公告</a></li>
+    <li><a href="https://www.crowell.com/en/insights/client-alerts/final-rule-from-commerce-on-national-security-guardrails-for-chips-act-funding-restrictions-on-china-and-other-countries-of-concern">Crowell：CHIPS 护栏</a></li>
+    <li><a href="https://www.nist.gov/node/1834136">NIST：护栏规则</a></li>
+    <li><a href="https://executivegov.com/articles/nist-outlines-national-security-guardrails-for-chips-incentives-program-through-final-rule">ExecutiveGov：10% 扩产门槛</a></li>
+    <li><a href="https://www.sidley.com/en/insights/newsupdates/2026/01/the-comprehensive-outbound-investment-national-security-act-of-2025-updates">Sidley：COINS 法</a></li>
+    <li><a href="https://www.whitecase.com/insight-alert/ndaa-fy-2026-and-impending-changes-us-outbound-investment-security-program">White &amp; Case：COINS 覆盖范围</a></li>
+    <li><a href="https://www.orrick.com/it-IT/Insights/2025/12/COINS-Act-Codifies-and-Expands-Treasury-Oversight-of-US-Outbound-Investments">Orrick：受关注国家扩大</a></li>
+    <li><a href="https://www.akingump.com/en/insights/alerts/treasury-proposes-to-significantly-expand-prohibitions-on-us-outbound-investment">Akin：财政部 10 月新规提案</a></li>
+    <li><a href="https://techinsights.com/ja/node/61825">TechInsights：1260H 更新</a></li>
+    <li><a href="https://www.notebookcheck.net/Pentagon-faces-CXMT-lawsuit-over-incorrect-military-label.1385007.0.html">Notebookcheck：1260H 的后果</a></li>
+    <li><a href="https://www.csis.org/index%2Ephp/analysis/fcc-covered-list-national-security-economic-policy-and-technology-supply-chains">CSIS：FCC 受管控清单</a></li>
+    <li><a href="https://www.akingump.com/print/v2/content/1134367/fcc-expands-supply-chain-bans-implicating-online-marketplaces-and-clarifying-covered-list-rules.pdf">Akin：FCC 7 月新规</a></li>
+    <li><a href="https://info.fusionww.com/blog/chinese-optical-transceiver-ban-what-procurement-should-know">Fusion：光模块禁令草案</a></li>
+    <li><a href="https://www.crowdfundinsider.com/?p=323680">Crowdfund Insider：SEC 调查可能的结果</a></li>
+    <li><a href="https://heise.de/-10366102">heise：台湾产业创新条例</a></li>
+    <li><a href="https://www.cfr.org/reports/dismantling-chinas-supply-chain-weapon">CFR：中国材料出口管制</a></li>
+    <li><a href="https://rareearthexchanges.com/news/china-unreliable-entity-list-us-drone-firms/">Rare Earth Exchanges：不可靠实体清单暂停</a></li>
+    <li><a href="https://abc7.com/post/china-says-nvidia-violated-antimonopoly-laws-when-purchased-mellanox-technologies/17821646/">AP：英伟达反垄断初步认定、模拟芯片反倾销</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

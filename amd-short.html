@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMD 做空与合规</title>
+<style>
+/* 监管追踪子页：与总入口同一套样式；无外部资源，弱网可开。布局：一列阅读流，摘要在前 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+.st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st-1{color:var(--ok)} .st-2{color:var(--accent)} .st-3{color:var(--bad)} .st-4{color:var(--mute)} .st-5{color:var(--warn)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.step{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.step.done{background:var(--line);color:var(--ink)}
+.step.now{border:2px solid var(--bad);color:var(--bad);font-weight:700}
+dl.inv{display:grid;grid-template-columns:8.5em 1fr;gap:8px 14px;margin:0}
+dl.inv dt{font-weight:600;color:var(--mute);font-size:13.5px}
+dl.inv dd{margin:0;max-width:72ch}
+dl.inv dd ul{margin-top:4px}
+@media (max-width:560px){dl.inv{grid-template-columns:1fr;gap:2px}dl.inv dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-20</span></div>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta"><a href="https://blahblehbleemarlin.github.io/semi-tracker/ai-chip-regs.html">← 监管追踪总入口</a></p>
+  <h1>AMD：做空指控与合规风险</h1>
+  <p class="meta">截至 2026-11-20 · 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录"><a href="#sum">结论</a><a href="#matrix">风险矩阵</a><a href="#inv-hb">做空报告</a><a href="#inv-law">律所</a><a href="#inv-rule">新规</a><a href="#rev">营收拆解</a><a href="#reports">深度报告</a><a href="#who">做空方是谁</a><a href="#a1">指控一：固件</a><a href="#a2">指控二：客户融资</a><a href="#real">真实的合规敞口</a><a href="#tl">时间线</a><a href="#trig">什么会让它变成实锤</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card lead" id="sum">
+  <h2>一句话结论</h2>
+  <p>Hunterbrook 的报告有两条线：中国黑名单企业拿到了 AMD 固件，以及 AMD 像 Nvidia 一样给客户融资。两条都没有政府立案，报告自己也承认证明不了违法。两天约 -13% 的跌幅已经超出报告本身能支撑的基本面影响。但 AMD 有一个被市场忽视的真实敞口：2025 年 12.4% 的营收来自新加坡，正好落在 11/19 生效的五国许可范围内。</p>
+</section>
+
+<section class="card" id="srcs">
+  <h2>来源标注说明</h2>
+  <p style="display:flex;flex-wrap:wrap;gap:6px">
+    <span class="st st-1">一手</span>公司 10-K / 10-Q、财报
+    <span class="st st-2">卖方</span>投行研究
+    <span class="st st-3">空头</span>做空机构，有利益立场
+    <span class="st st-4">媒体</span>新闻报道
+    <span class="st st-5">测算</span>我自己的计算，公式写在旁边
+  </p>
+</section>
+
+<section class="card" id="matrix">
+  <h2>调查与风险矩阵：六条线一览</h2>
+  <p class="small" style="margin-bottom:8px">和英伟达最大的区别是：AMD 目前<b>没有任何政府机构对它立案调查</b>。以下六条线里，政府主导的只有规则层面的两条。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>谁</th><th>性质</th><th>是否政府行动</th><th>当前阶段</th><th>最坏结果</th><th>杀伤力</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Hunterbrook</td><td>做空报告</td><td>否</td><td>已发布，AMD 否认</td><td>引发政府调查</td><td>短期高，长期低-中</td></tr>
+      <tr><td>2</td><td>原告律所（至少 5 家）</td><td>招揽原告</td><td>否</td><td>"调查"阶段，尚未起诉</td><td>证券集体诉讼</td><td>低</td></tr>
+      <tr><td>3</td><td>BIS 远程访问规则 + 五国许可</td><td>出口新规</td><td>是（规则）</td><td>11/19 生效</td><td>东南亚中国租户需求流失</td><td>中</td></tr>
+      <tr><td>4</td><td>BIS 对华 GPU 许可 + 232 关税</td><td>出口许可</td><td>是（规则）</td><td>逐案审查</td><td>对华 GPU 归零</td><td>低</td></tr>
+      <tr><td>5</td><td>BIS 实体清单（浪潮关联公司）</td><td>潜在执法</td><td>尚未</td><td>无公开行动</td><td>切断 Aivres 等服务器渠道</td><td>尾部风险</td></tr>
+      <tr><td>6</td><td>国会</td><td>监督</td><td>尚未点名 AMD</td><td>听证焦点是英伟达</td><td>被拉进 12 月听证或法案</td><td>低-中</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="inv-hb">
+  <h2>① Hunterbrook 做空报告</h2>
+  <div class="steps"><span class="step done">报告发布（11/19）</span><span class="step now">市场消化 / 公司否认</span><span class="step">政府是否跟进</span><span class="step">正式调查</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>做空机构指控被列入黑名单的浪潮仍在用 AMD 的新固件，并指 AMD 像英伟达一样给客户融资。</dd>
+    <dt>谁</dt><dd>Hunterbrook Media（调查新闻）和 Hunterbrook Capital（对冲基金，已做空 AMD）。报告标题为 "AMD Has Its Own China Problem"，另有 The Bear Cave 的 "Problems at AMD"。</dd>
+    <dt>指控什么</dt><dd>
+      <ul>
+        <li>浪潮 2025 年 3 月被列入实体清单，此后在产品中整合了至少 6 个更新版本的 AMD 固件，最近一次是 10/19 <span class="st st-3">空头</span>。</li>
+        <li>三家与浪潮关联的公司使用相同的 AMD 固件：中国的 Maginfra、新加坡的 Kaytus、加州的 Aivres，都在以自有品牌销售基于 AMD 芯片的服务器 <span class="st st-3">空头</span>。</li>
+        <li>AMD 超过 20% 的营收开票给中国和香港客户，并且依赖一家中国合作方完成大部分芯片的封装测试 <span class="st st-3">空头</span>。</li>
+        <li>客户担保三个月翻倍到 85 亿美元；承诺的支持合计 330 亿美元 <span class="st st-3">空头</span>。</li>
+      </ul></dd>
+    <dt>报告自己承认的</dt><dd>不知道浪潮怎么拿到 AMD 代码，也不知道 AMD 或其他方是否有许可；找到的记录本身不能证明违反出口法 <span class="st st-4">媒体转述</span>。</dd>
+    <dt>AMD 的回应</dt><dd>称这些说法歪曲了公司的商业行为和合作关系 <span class="st st-4">媒体</span>。</dd>
+    <dt>为什么要认真对待"封装测试"这一条</dt><dd>AMD 2016 年把大部分封测业务出售给通富微电，组建合资企业，工厂在苏州和马来西亚槟城 <span class="st st-5">我的补充</span>。11/19 新规收紧了封测厂的出货条件，但针对的是"非核准的中国设计公司"；AMD 是美国设计公司，按条文不应受直接影响。这一条更多是政治风险，不是合规问题。</dd>
+    <dt>下一个节点</dt><dd>看 BIS、众院中国特设委员会是否对 AMD 发函；看 AMD 是否发布逐条反驳。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-law">
+  <h2>② 原告律所"调查"</h2>
+  <div class="steps"><span class="step done">股价下跌（11/19）</span><span class="step now">律所招揽原告（11/20 起）</span><span class="step">正式起诉</span><span class="step">首席原告</span><span class="step">驳回动议 / 和解</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>美国股价大跌后，律所例行发公告招揽受损股东，准备提起集体诉讼。<b>这不是政府调查</b>。</dd>
+    <dt>谁</dt><dd>11/20 当天至少有 Portnoy、Schall Brown &amp; Schwartz、DJS Law Group、Kaplan Fox、Kirby McInerney 五家发布公告 <span class="st st-1">律所公告</span>。</dd>
+    <dt>查什么</dt><dd>Portnoy 的公告说，调查的是 11/19 Hunterbrook 报告提出的指控，即 AMD 在中国的业务和合作中存在未披露的监管和出口管制风险 <span class="st st-1">律所公告</span>。</dd>
+    <dt>和英伟达的区别</dt><dd>英伟达已经有正式立案的诉讼（案号 5:26-cv-13448）；AMD 目前只是招揽阶段，还没有任何诉状。</dd>
+    <dt>对 AMD 的意思</dt><dd>几乎每次单日大跌都会出现这类公告，单独看信息量很低。只有在出现政府调查或公司补充披露之后，诉讼才有实质基础。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-rule">
+  <h2>③ BIS 远程访问规则 + 五国许可</h2>
+  <div class="steps"><span class="step done">公布（11/16）</span><span class="step done">生效（11/19）</span><span class="step now">90 天过渡期（至约 2/17）</span><span class="step">意见截止（1/19）后可能修改</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>这是 AMD 真正的监管敞口：新加坡开票营收和东南亚中国租户。</dd>
+    <dt>谁</dt><dd>商务部工业与安全局（BIS）。</dd>
+    <dt>影响什么</dt><dd>2025 年 AMD 12.4% 的营收来自新加坡，新加坡是五个需要许可的目的地之一 <span class="st st-4">媒体</span>。美国总部客户豁免，但出口商需要按月申报。</dd>
+    <dt>数字</dt><dd>我估算 2027 年东南亚中国租户相关的 GPU 营收约 18–50 亿美元，详见下面的"营收拆解"。</dd>
+    <dt>对 AMD 的意思</dt><dd>OpenAI、Meta 这些大单都是美国客户，不受影响；受影响的是东南亚中小云厂商。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-lic">
+  <h2>④ 对华 GPU 许可 + 232 关税</h2>
+  <dl class="inv">
+    <dt>一句话</dt><dd>MI308 和 MI325X 对华出口需要逐案许可，并缴纳 25% 关税。</dd>
+    <dt>规则</dt><dd>2026 年 1 月 15 日起，232 公告对包括 H200 和 MI325X 在内的特定先进芯片征收 25% 关税 <span class="st st-1">官方</span>。</dd>
+    <dt>历史数字</dt><dd>2025 年 4 月起，MI308 对华出口需要许可；FY2025 因此有约 4.4 亿美元净库存及相关计提；Q4 2025 对华 MI308 营收约 3.9 亿美元 <span class="st st-1">10-K / 财报</span>。</dd>
+    <dt>未知数</dt><dd>英伟达 11/17 已主动停止对华 Hopper 出货，AMD 没有说明是否跟进。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-el">
+  <h2>⑤⑥ 潜在执法与国会</h2>
+  <dl class="inv">
+    <dt>实体清单</dt><dd>如果 BIS 把 Kaytus、Aivres 等浪潮关联公司加入实体清单，AMD 经由它们的服务器渠道会被切断。Aivres 是美国服务器厂，曾向东南亚出口 56 亿美元（含超过 30 亿美元英伟达 Blackwell 系统）<span class="st st-4">媒体</span>，所以这一步同样会波及英伟达。目前没有公开行动。</dd>
+    <dt>国会</dt><dd>12 月的听证焦点是英伟达和商务部；目前没有看到议员点名 AMD。但 MI308 / MI325X 同样在 AI OVERWATCH Act 的覆盖范围内。</dd>
+  </dl>
+</section>
+
+
+
+<section class="card" id="rev">
+  <h2>监管怎么传导到营收：数字拆解</h2>
+  <p>结论先说：AMD 账面上的"中国 22% + 新加坡 12%"看起来很吓人，但这是按开票地记的，大部分是 PC、游戏和嵌入式芯片，不受 AI 芯片管制影响。真正受新规影响的是 Instinct GPU 卖给东南亚中国租户的部分。按英伟达的估算等比例缩放，我估计 2027 年约 $18–50 亿，占营收的 2.6–7.3%。Hunterbrook 的固件指控对营收的直接影响接近零。</p>
+
+  <h3 style="margin-top:12px">基本盘</h3>
+  <ul>
+    <li><b>FY2025</b>：营收 $346 亿 <span class="st st-1">10-K</span>。按开票地：中国（含香港）$77.5 亿（22.4%），台湾 $51.9 亿（15.0%），新加坡 $42.8 亿（12.4%）<span class="st st-1">10-K</span>。</li>
+    <li><b>注意口径</b>：AMD 按客户开票地记地区营收，新加坡和台湾反映的是大型分销商和 ODM 的开票中心，不是最终消费地 <span class="st st-4">媒体</span>。10-Q 不披露分国家营收 <span class="st st-4">媒体</span>，所以 2026 年的地区数据要等 10-K。</li>
+    <li><b>Q3 2026</b>：营收 $133.8 亿，同比 +45%；数据中心 $85 亿，同比 +97%，约占 64%；Q4 指引约 $170 亿 ±3% <span class="st st-1">财报</span>。</li>
+    <li><b>大单</b>：OpenAI 和 Meta 各 6GW 的 Instinct 部署协议，从 2026 下半年的 MI450 开始；各附带最多 1.6 亿股、行权价 $0.01 的认股权证，合计约占流通股 19.6% <span class="st st-4">媒体</span>。这些客户都是美国总部，不受五国许可影响。</li>
+  </ul>
+
+  <h3 style="margin-top:12px">四层暴露</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>层级</th><th>是什么</th><th>金额</th><th>占比</th><th>对应的监管</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>① 对华授权 GPU（MI308 / MI325X）</td><td>直接对华出货</td><td>Q4 2025 MI308 对华约 $3.9 亿 <span class="st st-1">财报</span>；FY25 因 MI308 管制净计提约 $4.4 亿 <span class="st st-1">财报</span></td><td>按 Q4 2026 指引 $170 亿算约 2.3% <span class="st st-5">测算</span></td><td>BIS 逐案审查；北京审批；AI OVERWATCH Act</td><td><span class="pill p-draft">AMD 未说明是否像英伟达一样停止</span></td></tr>
+      <tr><td>② 账面"中国"营收</td><td>开票地在中国的营收，主要是 PC、游戏和嵌入式</td><td>$77.5 亿（FY25）<span class="st st-1">10-K</span></td><td>22.4%</td><td>基本不受 AI 芯片规则影响；受北京国产化影响</td><td><span class="pill p-on">稳定</span></td></tr>
+      <tr><td>③ 东南亚中国租户（新规目标）</td><td>中国公司在东南亚租用的 AMD GPU 算力</td><td>2027 年约 $18–50 亿 <span class="st st-5">测算</span></td><td>2.6–7.3% <span class="st st-5">测算</span></td><td>11/19 BIS 远程访问规则；五国许可</td><td><span class="pill p-draft">90 天过渡期</span></td></tr>
+      <tr><td>④ 新加坡开票营收</td><td>新加坡开票中心的营收，最终去向不明</td><td>$42.8 亿（FY25）<span class="st st-1">10-K</span></td><td>12.4%</td><td>五国许可：美国总部豁免但按月申报</td><td><span class="pill p-chg">主要是合规摩擦，不是损失</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:12px">第③层怎么估 <span class="st st-5">测算</span></h3>
+  <ul>
+    <li><b>上限</b>：Jefferies 估算英伟达受影响 $440–620 亿 <span class="st st-2">Jefferies</span>。按 AMD 和英伟达在 AI GPU 市场的份额比缩放：AMD 约 5–7%，英伟达约四分之三 <span class="st st-4">媒体</span>，比例约 0.08 → <b>$35–50 亿</b>。</li>
+    <li><b>打折</b>：中国租户更依赖 CUDA 生态，偏好英伟达，所以 AMD 的实际比例大概率更低。打五折 → <b>$18–25 亿</b>。</li>
+    <li><b>分母</b>：用 Q4 指引年化 $680 亿作为 2027 年营收的保守代理。2027 年实际营收大概率更高，所以占比是偏高估计。</li>
+  </ul>
+  <div class="scroll"><table>
+    <thead><tr><th>情景</th><th>营收损失</th><th>占营收（年化 $680 亿）</th><th>EPS 影响</th></tr></thead>
+    <tbody>
+      <tr><td>打折后（我的基准）</td><td>$18–25 亿</td><td>2.6–3.6%</td><td>−$0.20 至 −$0.28</td></tr>
+      <tr><td>上限（按份额等比例）</td><td>$35–50 亿</td><td>5.2–7.3%</td><td>−$0.39 至 −$0.55</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">公式：EPS 影响 = 营收损失 × Q3 2026 GAAP 净利率 18% ÷ 约 16.3 亿股（含认股权证稀释的近似值）。这里没有计入再分配：如果 AMD 也供不应求，损失会更小。</p>
+
+  <h3 style="margin-top:12px">Hunterbrook 指控对营收的影响</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>指控</th><th>直接营收影响</th><th>尾部风险</th></tr></thead>
+    <tbody>
+      <tr><td>浪潮拿到 AMD 固件 <span class="st st-3">Hunterbrook</span></td><td>约为零：浪潮 2025 年 3 月起就在实体清单上，AMD 本来就不能直接卖给它</td><td>如果 BIS 把 Aivres 等关联公司列入实体清单，会切断一条服务器渠道。Aivres 是美国服务器厂，曾向东南亚出口 $56 亿（含超过 $30 亿英伟达 Blackwell 系统）<span class="st st-4">媒体</span>，AMD 经由它的营收没有披露</td></tr>
+      <tr><td>"Bank of AMD"：客户融资 <span class="st st-3">Hunterbrook</span></td><td>不影响当期营收</td><td>承诺的支持合计 $330 亿，超过现金的两倍 <span class="st st-3">Hunterbrook</span>。如果被支持的客户付不了款，会出现坏账、担保损失，营收也会被回吐</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:12px">我的解读</h3>
+  <ul>
+    <li><b>市值跌幅远超营收影响</b>：从 11/13 收盘 $534 到 11/20 早盘 $459，按约 16.3 亿股算，市值蒸发约 $1200 亿 <span class="st st-5">测算</span>。而我测算的第③层营收影响上限是每年 $50 亿。市场交易的是"AMD 会不会变成下一个英伟达"的叙事折价。</li>
+    <li><b>AMD 比英伟达更"干净"的地方</b>：最大的增长来自 OpenAI、Meta 这些美国客户，不依赖东南亚租户。</li>
+    <li><b>AMD 比英伟达更脆弱的地方</b>：毛利率更低（Q3 非 GAAP 约 56%，英伟达约 75%），所以同样规模的客户融资承诺，相对利润的风险更大。这是 Hunterbrook 第二篇报告真正有分量的部分。</li>
+  </ul>
+</section>
+
+<section class="card" id="who">
+  <h2>做空方是谁</h2>
+  <ul>
+    <li><b>结构</b>：Hunterbrook Media（调查新闻）和 Hunterbrook Capital（对冲基金）是关联机构。报告发布当天，基金披露做空 AMD，同时做多一篮子可比证券。</li>
+    <li><b>报告分两篇</b>：Hunterbrook Media 的调查报道讲中国和固件问题；旗下 The Bear Cave 的 "Problems at AMD" / "Bank of AMD" 讲财务和客户融资。</li>
+    <li><b>AMD 的回应</b>：发布前曾要求更多时间回答问题；发布后对 Bloomberg 表示，这些说法歪曲了 AMD 的商业行为和合作关系，并称遵守出口管制。</li>
+  </ul>
+</section>
+
+<section class="card" id="reports">
+  <h2>深度报告索引</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>报告</th><th>类型</th><th>核心结论</th><th>怎么用</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://hntrbrk.com/investigations/bank-of-amd">Hunterbrook："Bank of AMD"</a>（2026-11-19）</td><td><span class="st st-3">空头</span></td><td>浪潮在列入黑名单后整合了至少 6 个新版 AMD 固件；三家关联公司用了几乎相同的固件；AMD 像英伟达一样给客户融资。</td><td>报告自认不能证明违法；做空方同时持有空头头寸。</td></tr>
+      <tr><td><a href="https://thebearcave.substack.com/p/problems-at-amd-amd">The Bear Cave："Problems at AMD"</a>（2026-11-19）</td><td><span class="st st-3">空头</span></td><td>客户担保三个月翻倍到 $85 亿；承诺的支持 $330 亿，超过现金两倍；苏姿丰今年减持约 $2.48 亿。</td><td>付费部分有 AMD 与英伟达五项融资指标的对比，值得读原文。</td></tr>
+      <tr><td><a href="https://www.sec.gov/Archives/edgar/data/2488/000000248826000018/amd-20251227.htm">AMD 10-K（FY2025）</a></td><td><span class="st st-1">一手</span></td><td>地区营收、MI308 管制影响。</td><td>所有暴露计算的基准。</td></tr>
+      <tr><td><a href="https://www.sec.gov/Archives/edgar/data/0000002488/000000248826000191/amd-20260926.htm">AMD 10-Q（Q3 2026）</a></td><td><span class="st st-1">一手</span></td><td>营收 $134 亿，MI450 上量；担保和承诺的明细。</td><td>用来核对 Hunterbrook 的 $330 亿口径。</td></tr>
+      <tr><td><a href="https://sec-api.io/insights/financial-analysis-of-amd-q2-2026-filings-and-scenarios-to-2029">SEC-API：AMD 财务分析与情景</a></td><td><span class="st st-4">第三方</span></td><td>OpenAI、Meta 认股权证合计约占 19.6% 股本；10-Q 不披露分国家营收。</td><td>理解稀释和地区口径。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="a1">
+  <h2>指控一：黑名单企业拿到 AMD 固件</h2>
+  <h3>报告说了什么</h3>
+  <ul>
+    <li>浪潮信息（IEIT Systems）2025 年 3 月被列入商务部实体清单。此后，浪潮在自己的产品中至少整合了 6 个更新版本的 AMD 固件，最近一次更新发布于 10/19。</li>
+    <li>三家与浪潮有关联、但不在黑名单上的服务器公司使用了几乎相同的固件，其中包括 Kaytus 和加州的 Aivres；据称与浪潮的固件匹配度达 99.94%。</li>
+  </ul>
+  <h3>报告自己承认的</h3>
+  <ul>
+    <li>Hunterbrook 不知道浪潮是怎么拿到 AMD 代码的，也不知道 AMD 或其他方是否持有供货许可。</li>
+    <li>报告找到的记录本身不能证明违反出口法。</li>
+  </ul>
+  <h3>我的核查思路</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>问题</th><th>为什么关键</th><th>目前状态</th></tr></thead>
+    <tbody>
+      <tr><td>固件是怎么到浪潮手里的？</td><td>AMD 直接提供 = 可能违规；经第三方 BIOS 厂商或关联公司转手 = 管控漏洞，责任不一定在 AMD</td><td>未知</td></tr>
+      <tr><td>这类固件是否属于受 EAR 管制的软件？是否算"公开可得"？</td><td>公开可下载的软件通常不受 EAR 管制，那就谈不上违规</td><td>报告未论证</td></tr>
+      <tr><td>AMD 是否持有对浪潮的许可？</td><td>有许可就合规</td><td>未知；报告自认不知道</td></tr>
+      <tr><td>关联公司（Kaytus、Aivres）是否会被加入实体清单？</td><td>这才是对 AMD 业务的实际影响路径</td><td>BIS 未表态</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">判断：这类问题更像"出口管制管不住关联实体"的系统性漏洞，而不是 AMD 主动违规。但它给了国会一个现成的追问对象，AMD 可能被拉进 12 月的听证话题。</p>
+</section>
+
+<section class="card" id="a2">
+  <h2>指控二："Bank of AMD"：客户融资</h2>
+  <ul>
+    <li><b>说法</b>：AMD 像 Nvidia 一样给自己的客户融资：担保租约、兜底卖不掉的云算力、替客户签数据中心租约、入股客户。The Bear Cave 的原话是：拥有 Nvidia 所有的循环融资，却没有它的利润率和定价权。</li>
+    <li><b>数字</b>（报告自己的统计）：客户和合作伙伴担保三个月内翻倍到 85 亿美元；AMD 承诺给客户和伙伴的支持合计 330 亿美元，超过现金和短期投资的两倍。另有报道引用的口径约为 280 亿美元，两个数字口径不同，以 10-Q 为准。</li>
+    <li><b>例子</b>：AMD 承诺最多 50 亿美元购买 Anthropic 股票，Anthropic 同意采购超过 200 亿美元的 AI 算力服务。</li>
+    <li><b>附带</b>：报告称苏姿丰今年已减持 64 万股，约 2.48 亿美元。这可以通过 Form 4 自行核实。</li>
+  </ul>
+  <h3>我的判断</h3>
+  <p>这部分基本是公开财报信息的重新包装，没有违法指控。真正的问题是估值层面的：AMD 用资产负债表撬动 AI 订单，在毛利率比 Nvidia 低的情况下风险更集中。这和你 NVDA 笔记里对"循环融资"的看法一致：是需要盯的熊市论点，不是监管事件。</p>
+</section>
+
+<section class="card" id="real">
+  <h2>AMD 真实的合规敞口（与做空报告无关）</h2>
+  <ul>
+    <li><b>新加坡</b>：2025 年 AMD 12.4% 的营收来自新加坡，而新加坡是 11/19 BIS 规则的五个许可目的地之一。和 Nvidia 一样，这里多是开票地，不一定是最终部署地，但许可和申报负担是实打实的。</li>
+    <li><b>对华产品</b>：MI325X 和 H200 同属 1 月 BIS 规则的逐案审查。如果 AI OVERWATCH Act 通过，这部分也要过国会 30 天审查。</li>
+    <li><b>业绩基础</b>：Q3 2026 数据中心营收 85.5 亿美元，同比 +97%。11/3 财报电话会上，管理层没有谈到中国、出口管制或受限实体，这给了做空报告发挥的空间。</li>
+  </ul>
+</section>
+
+<section class="card" id="tl">
+  <h2>时间线</h2>
+  <div class="tl">
+    <div class="tli"><span class="dt">2025-03</span><div><span class="tag t-us">GOV</span><span class="hd">浪潮信息被列入实体清单</span><div class="x"></div></div></div>
+    <div class="tli"><span class="dt">2025 全年</span><div><span class="tag t-en">CO</span><span class="hd">AMD 12.4% 营收来自新加坡</span><div class="x"></div></div></div>
+    <div class="tli"><span class="dt">2026-01-15</span><div><span class="tag t-us">GOV</span><span class="hd">BIS：H200 / MI325X 对华改为逐案审查</span><div class="x"></div></div></div>
+    <div class="tli"><span class="dt">2026-10-19</span><div><span class="tag t-cn">MEDIA</span><span class="hd">浪潮最近一次含 AMD 新固件的更新（据 Hunterbrook）</span><div class="x"></div></div></div>
+    <div class="tli"><span class="dt">11/3</span><div><span class="tag t-en">CO</span><span class="hd">AMD Q3 财报：数据中心营收 85.5 亿美元，+97%</span><div class="x">电话会没有谈中国和出口管制。</div></div></div>
+    <div class="tli"><span class="dt">11/13</span><div><span class="tag t-en">CO</span><span class="hd">AMD 收 $534.06，-8.8%</span><div class="x">英伟达丑闻带动板块下跌。</div></div></div>
+    <div class="tli"><span class="dt">11/16</span><div><span class="tag t-us">GOV</span><span class="hd">BIS 远程访问规则公布，AMD 盘中约 -4.4%</span><div class="x">新加坡是五国许可之一。</div></div></div>
+    <div class="tli hot"><span class="dt">11/19</span><div><span class="tag t-cn">MEDIA</span><span class="hd">Hunterbrook 发布报告并披露做空</span><div class="x">AMD 收 $489.19，-7.72%；AMD 否认。</div></div></div>
+    <div class="tli hot"><span class="dt">11/20</span><div><span class="tag t-en">CO</span><span class="hd">AMD 早盘再跌约 6%，至 $458.81</span><div class="x">Jim Cramer 称报告是"抹黑"。</div></div></div>
+    <div class="tli"><span class="dt">12 月</span><div><span class="tag t-us">GOV</span><span class="hd">国会听证与 NDAA 协商</span><div class="x">看 AMD 是否被点名。</div></div></div>
+  </div>
+</section>
+
+<section class="card" id="trig">
+  <h2>什么会让它从"噪音"变成"实锤"</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>触发事件</th><th>严重度</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>BIS 向 AMD 发调查函，或 AMD 在 10-K/10-Q 披露自愿报告（voluntary self-disclosure）</td><td>高</td><td>未发生</td></tr>
+      <tr><td>Kaytus、Aivres 等关联公司被加入实体清单</td><td>中</td><td>未发生</td></tr>
+      <tr><td>众院中国特设委员会对 AMD 发函</td><td>中</td><td>未发生</td></tr>
+      <tr><td>律所宣布对 AMD 发起"投资者调查"或集体诉讼</td><td>低（跟风）</td><td>需要观察</td></tr>
+      <tr><td>AMD 发布详细逐条反驳，或说明固件分发机制</td><td>利好</td><td>目前只有原则性否认</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://www.globenewswire.com/news-release/2026/11/20/3407810/0/en/advanced-micro-devices-inc-nasdaq-amd-investigation-alert-portnoy-law-firm-announces-investigation-into-advanced-micro-devices-inc-concerning-potential-securities-fraud.html">Portnoy 律所公告</a></li>
+    <li><a href="https://www.prnewswire.com/news-releases/amd-investors-have-opportunity-to-join-advanced-micro-devices-inc-fraud-investigation-with-sbs-law-302947286.html">SBS 律所公告（引述报告中国营收、封测）</a></li>
+    <li><a href="https://stockhouse.com/news/press-releases/2026/11/20/kaplan-fox-alerts-investors-of-advanced-micro-devices-inc-nasdaq-amd-to-possible">Kaplan Fox 公告（Maginfra、Kaytus、Aivres）</a></li>
+    <li><a href="https://www.thomsonreuters.com/en-us/help/onesource-global-trade/regulatory-insights/2026/january-15th/trump-administration-imposes-tariffs-on-advanced-a">Thomson Reuters：232 关税覆盖 H200、MI325X</a></li>
+    <li><a href="https://hntrbrk.com/investigations/bank-of-amd">Hunterbrook：Bank of AMD（原始报告）</a></li>
+    <li><a href="https://sec-api.io/insights/financial-analysis-of-amd-q2-2026-filings-and-scenarios-to-2029">SEC-API：AMD 地区营收与认股权证</a></li>
+    <li><a href="https://d1io3yog0oux5.cloudfront.net/_b0eb9fe85e9ee1621001cc760a9e1d73/amd/db/841/9223/presentation/AMD+Q4'25+Earnings+Slides+FINAL.pdf">AMD Q4 2025 财报幻灯片：MI308 对华 $3.9 亿</a></li>
+    <li><a href="https://axis-intelligence.com/amd-statistics/">Axis Intelligence：开票地口径说明</a></li>
+    <li><a href="https://www.unite.ai/amds-record-13-4-billion-quarter-lifts-operating-profit-123">Unite.AI：AMD Q3 2026 与 Q4 指引</a></li>
+    <li><a href="https://commandlinux.com/statistics/ai-gpu-market-share-nvidia-vs-amd-vs-intel/">CommandLinux：AI GPU 市场份额</a></li>
+    <li><a href="https://marketanalysis.com/us-remote-access-chip-rule-fcc-transceiver-ban/">Market Analysis：Jefferies 对英伟达的估算</a></li>
+    <li><a href="https://piptheory.com/research/chip-export-controls-remote-access-loophole-september-2026">Pip Theory：Aivres 向东南亚出口</a></li>
+    <li><a href="https://thebearcave.substack.com/p/problems-at-amd-amd">The Bear Cave：Problems at AMD</a></li>
+    <li><a href="https://www.readtheprofile.com/p/who-is-lisa-su">The Profile：报告原文引述与 Hunterbrook 的免责声明</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/19/amd-falls-on-short-seller-report-of-alleged-china-exposure.html">CNBC：AMD 收跌 7.72% 与回应</a></li>
+    <li><a href="https://finance.yahoo.com/technology/article/amd-stock-drops-after-hunterbrook-media-raises-export-control-concerns-171508145.html">Yahoo Finance：固件与关联公司</a></li>
+    <li><a href="https://www.nacionale.com/en/articles/why-is-amd-stock-down-today-hunterbrook-short-ieit-china-firmware-report">Nacionale：要求延期回答、280 亿美元口径</a></li>
+    <li><a href="https://www.nacionale.com/en/articles/who-is-hunterbrook-short-seller-amd-report-hunterbrook-media-capital">Nacionale：Hunterbrook 的空头结构</a></li>
+    <li><a href="https://benemons.substack.com/p/the-amd-worry">Ben Emons：Kaytus、Aivres，Anthropic 交易</a></li>
+    <li><a href="https://247wallst.com/investing/2026/11/20/amd-slides-6-despite-jim-cramer-calling-hunterbrook-short-report-a-hitjob-nvidia-falls-3-near-damodarans-140-buy-price-intel-declines-2/">24/7 Wall St.：11/20 早盘</a></li>
+    <li><a href="https://247wallst.com/investing/2026/11/19/amd-is-down-8-after-short-seller-hunterbrook-ties-its-firmware-to-blacklisted-chinese-server-maker-resilient-intel-remains-up-5/">24/7 Wall St.：Q3 数据中心营收、电话会</a></li>
+    <li><a href="https://fool.com/investing/2026/11/16/why-amd-stock-was-sliding-today">Motley Fool：新加坡 12.4% 营收</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>英伟达调查与治理</title>
+<style>
+/* 监管追踪子页：与总入口同一套样式；无外部资源，弱网可开。布局：一列阅读流，摘要在前 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+.st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;vertical-align:1px}
+.st-1{color:var(--ok)} .st-2{color:var(--accent)} .st-3{color:var(--bad)} .st-4{color:var(--mute)} .st-5{color:var(--warn)}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px}
+.step{font-size:12px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.step.done{background:var(--line);color:var(--ink)}
+.step.now{border:2px solid var(--bad);color:var(--bad);font-weight:700}
+dl.inv{display:grid;grid-template-columns:8.5em 1fr;gap:8px 14px;margin:0}
+dl.inv dt{font-weight:600;color:var(--mute);font-size:13.5px}
+dl.inv dd{margin:0;max-width:72ch}
+dl.inv dd ul{margin-top:4px}
+@media (max-width:560px){dl.inv{grid-template-columns:1fr;gap:2px}dl.inv dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-12-01</span></div>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta"><a href="https://blahblehbleemarlin.github.io/semi-tracker/ai-chip-regs.html">← 监管追踪总入口</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/nvda-hill.html">华府地图：国会、记者、发酵路径</a></p>
+  <h1>英伟达：调查、治理与新领导层</h1>
+  <p class="meta">截至 2026-12-01（11/20 初版，12/1 更新：黄仁勋复职与之后的进展）· 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录"><a href="#sum">结论</a><a href="#matrix">调查矩阵</a><a href="#inv-sec">SEC</a><a href="#inv-doj">司法部</a><a href="#inv-ca">加州</a><a href="#inv-house">众院</a><a href="#inv-senate">参院</a><a href="#inv-class">集体诉讼</a><a href="#inv-board">董事会</a><a href="#rev">营收拆解</a><a href="#reports">深度报告</a><a href="#tl">时间线</a><a href="#lead">新领导层评估</a><a href="#claims">指控核查</a><a href="#signals">信号</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card lead" id="sum">
+  <h2>一句话结论</h2>
+  <p>黄仁勋 11/23 复职，但九条调查线一条都没有因此结束：SEC 的焦点已转向会计，国会 12/1–12/10 连续作证，董事会独立调查称会查到底。没有一条进入起诉或处罚阶段。<b>我们 11/20 的判断被推翻了</b>：当时认为董事会“顶住了总统压力”，6 天后它在白宫压力下一致反转。治理风险从“没有 CEO”变成了“董事会独立性存疑”，标普 11/25 把英伟达 AA 评级列入负面观察就是这个原因。</p>
+</section>
+
+<section class="card" id="srcs">
+  <h2>来源标注说明</h2>
+  <p>每个数字后面标出来源等级，可信度从高到低：</p>
+  <p style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">
+    <span class="st st-1">一手</span>公司 10-Q / 8-K、政府文件
+    <span class="st st-2">卖方</span>投行研究（Jefferies、J.P. Morgan）
+    <span class="st st-3">空头</span>做空机构报告（Culper、Hunterbrook），有利益立场
+    <span class="st st-4">媒体</span>新闻报道
+    <span class="st st-5">测算</span>我自己的计算，公式写在旁边
+  </p>
+</section>
+
+<section class="card" id="matrix">
+  <h2>调查矩阵：九条线一览</h2>
+  <p class="small" style="margin-bottom:8px">先看总表，再看下面每条线的卡片。进度条里，实心表示已走过的步骤，红框表示当前所在的步骤。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>谁在查</th><th>性质</th><th>查的是不是 Nvidia 本身</th><th>当前阶段</th><th>最坏结果</th><th>杀伤力</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>SEC</td><td>联邦民事</td><td>是</td><td>据报已立案；路透 11/20：焦点是会计</td><td>罚款、整改承诺，极端情况下高管任职禁令</td><td>中</td></tr>
+      <tr><td>2</td><td>司法部 + 商务部</td><td>联邦刑事</td><td>否，是 Megaspeed</td><td>司法部牵头刑事调查；11/23 Megaspeed 等 7 家列入实体清单</td><td>如果牵出 Nvidia 知情：罚款、合规监察</td><td>中</td></tr>
+      <tr><td>3</td><td>加州总检察长</td><td>州级民事</td><td>是</td><td>传票已送达</td><td>州证券法罚款、和解</td><td>低-中</td></tr>
+      <tr><td>4</td><td>众院三个委员会</td><td>国会监督</td><td>是（黄仁勋和法务长）</td><td>12/1 黄已出席闭门访谈；12/2 Teter</td><td>传票、调查报告、推动立法</td><td>中</td></tr>
+      <tr><td>5</td><td>参院银行委员会</td><td>国会监督</td><td>是，也查商务部</td><td>12/3 公开听证（黄是唯一证人）；12/10 卢特尼克</td><td>公开听证、推动立法</td><td>中</td></tr>
+      <tr><td>6</td><td>证券集体诉讼</td><td>民事诉讼</td><td>是</td><td>已立案，招募首席原告</td><td>和解赔偿</td><td>低</td></tr>
+      <tr><td>7</td><td>董事会独立调查</td><td>公司内部</td><td>是（黄仁勋）</td><td>调查中；复职后公司称会查到底</td><td>结论本身会成为其他调查的证据</td><td>关键变量</td></tr>
+      <tr><td>8</td><td>新加坡警方 + 海关</td><td>外国执法</td><td>否，是 Megaspeed</td><td>2025-02 起调查</td><td>—</td><td>低</td></tr>
+      <tr><td>9</td><td>马来西亚贸工部 + 海关</td><td>外国执法</td><td>否，是 Speedmatrix</td><td>调查中</td><td>—</td><td>低</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="inv-sec">
+  <h2>① SEC：信披是否误导投资者</h2>
+  <div class="steps"><span class="step done">媒体报道</span><span class="step now">调查（据报）</span><span class="step">传票 / 正式调查令</span><span class="step">Wells Notice（拟起诉通知）</span><span class="step">和解 / 起诉</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>SEC 想知道 Nvidia 在 Megaspeed 和黄仁勋这件事上，有没有对投资者说假话或隐瞒重大风险。</dd>
+    <dt>谁在查</dt><dd>SEC，民事调查。WSJ 没有报道具体由哪个办公室、哪位官员负责。消息来源是 WSJ 记者 Dave Michaels 等人 11/17 的报道，引述知情人士 <span class="st st-4">媒体</span>；SEC 拒绝置评，Nvidia 未回应。</dd>
+    <dt>查什么</dt><dd>调查范围包括 Nvidia 的信息披露是否误导了投资者，具体审查哪些披露尚不清楚 <span class="st st-4">媒体</span>。最可能的三个点：
+      <ul>
+        <li>Nvidia 今年早些时候否认黄仁勋和 Alice Huang 有不寻常的关系 <span class="st st-4">媒体</span>。</li>
+        <li>Nvidia 去年改了国际销售的披露方式，取消了单独的地区细分 <span class="st st-4">媒体</span>，也就是从开票地口径改成总部口径。</li>
+        <li>Nvidia 曾表示 Megaspeed 由一家总部在中国境外、没有中国股东的公司全资拥有和运营 <span class="st st-1">诉状引述</span>。</li>
+      </ul></dd>
+    <dt>为什么查（导火索）</dt><dd>11/8 黄仁勋承认婚外情，11/12 辞职；美方情报认为 Alice Huang 为中国情报机构工作，司法部正在牵头多项与她有关的调查 <span class="st st-4">媒体</span>。</dd>
+    <dt>法律依据</dt><dd>《1934 年证券交易法》的反欺诈条款（10(b) 条和 10b-5 规则），以及定期报告中的风险因素披露要求 <span class="st st-5">我的判断</span>。</dd>
+    <dt>可能的结果</dt><dd>不了了之；附带民事罚款或整改承诺的和解；少数情况下对高管实施任职禁令 <span class="st st-4">媒体</span>。</dd>
+    <dt>先例</dt><dd>2022 年 5 月，Nvidia 因 FY2018 游戏业务营收中挖矿需求的披露问题，向 SEC 缴纳 550 万美元罚款 <span class="st st-4">媒体</span>。</dd>
+    <dt>下一个节点</dt><dd>Q3 FY27 的 10-Q 法律事项附注：如果公司收到了 SEC 的正式问询，通常会在这里披露 <span class="st st-4">媒体</span>。</dd>
+    <dt>对 NVDA 的意思</dt><dd>如果只涉及"CEO 风险该不该披露"，按 2022 年的先例是罚款级别。真正要警惕的是调查扩大到收入确认，比如新加坡开票营收的最终客户。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-doj">
+  <h2>② 司法部 + 商务部：Megaspeed 刑事调查</h2>
+  <div class="steps"><span class="step done">商务部调查（2024）</span><span class="step done">向 Nvidia 调记录（2025-05）</span><span class="step done">现场核查（2025-06）</span><span class="step now">司法部牵头刑事调查</span><span class="step">起诉</span><span class="step">认罪 / 审判</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>美国政府在查新加坡公司 Megaspeed 有没有把 Nvidia 芯片偷运到中国。调查对象是 Megaspeed，不是 Nvidia。</dd>
+    <dt>谁在查</dt><dd>商务部（部长卢特尼克）下属的工业与安全局（BIS），以及司法部（司法部长 Todd Blanche）<span class="st st-4">媒体转述联合声明</span>。目前由司法部牵头刑事部分。新加坡警方也参与了现场核查。</dd>
+    <dt>查什么</dt><dd>Megaspeed 是否违反美国出口管制，把 Nvidia 芯片转运给中国客户。</dd>
+    <dt>为什么查（导火索）</dt><dd>2024 年，商务部通过对半导体转运的主动监测发现可疑活动后立案 <span class="st st-4">联合声明转述</span>。</dd>
+    <dt>关键经过</dt><dd>
+      <ul>
+        <li>2025 年 5 月，商务部调查人员要求 Nvidia 提供与 Megaspeed 之间直接或间接销售的记录 <span class="st st-4">联合声明转述</span>。</li>
+        <li>2025 年 6 月，Nvidia 把 Megaspeed 列入"不卖"名单；BIS 人员与新加坡执法部门做了现场末端用途核查，并约谈了其 CEO <span class="st st-4">联合声明转述</span>。</li>
+        <li>之后司法部接手刑事调查，声明没有给出交接日期 <span class="st st-4">联合声明转述</span>。</li>
+      </ul></dd>
+    <dt>涉及金额</dt><dd>WSJ 获得的记录显示，2024 年 3 月到 2025 年 6 月，Megaspeed 为中国公司安排了近 120 亿美元的 Nvidia 芯片订单；这是订单，不是实际交付 <span class="st st-4">媒体</span>。</dd>
+    <dt>法律依据</dt><dd>《2018 年出口管制改革法》（ECRA）和出口管理条例（EAR）。法定上限：刑事每项违规最高罚款 100 万美元、监禁 20 年；民事罚款按违规交易额的倍数计 <span class="st st-5">我的判断</span>。声明本身没有引用具体条款 <span class="st st-4">媒体</span>。</dd>
+    <dt>Nvidia 的位置</dt><dd>声明没有描述任何针对 Nvidia 的调查 <span class="st st-4">媒体</span>。Nvidia 配合了调记录，并早在 2025 年 6 月切断了 Megaspeed。</dd>
+    <dt>下一个节点</dt><dd>起诉书。重点看是否点名 Nvidia 员工、渠道，或写出"Nvidia 知情"的事实。</dd>
+    <dt>对 NVDA 的意思</dt><dd>目前对 Nvidia 是利好的写法：政府把 Nvidia 描述成配合方。风险在于起诉书里的事实细节被 SEC、加州 AG 和集体诉讼拿去用。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-ca">
+  <h2>③ 加州总检察长：调查传票</h2>
+  <div class="steps"><span class="step done">公开表态（11/17）</span><span class="step now">传票送达（11/19）</span><span class="step">取证</span><span class="step">起诉 / 和解</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>加州要查 Nvidia 有没有因为黄仁勋的事让中国拿到芯片或机密，以及有没有因此误导投资者。</dd>
+    <dt>谁在查</dt><dd>加州司法部，总检察长 Rob Bonta（民主党）。</dd>
+    <dt>查什么</dt><dd>Bonta 的原话是，他的办公室在调查 Nvidia 或黄仁勋的行为是否导致中国获得先进芯片或机密信息，以及 Nvidia 是否在这项风险上误导了投资者和公众。</dd>
+    <dt>为什么查</dt><dd>11/17 他在 Bloomberg TV 上说已经出现"危险信号"，当时还在判断"法律和事实"是否足以采取行动；两天后发出传票。Nvidia 总部在圣克拉拉，所以加州有管辖权。</dd>
+    <dt>法律依据</dt><dd>加州公司证券法。出口管制是联邦权限，州里管不到，所以加州的抓手是"误导投资者"。</dd>
+    <dt>可能的结果</dt><dd>州级罚款或和解。更大的作用是给联邦调查和集体诉讼提供证据材料。</dd>
+    <dt>下一个节点</dt><dd>传票回复期限没有公开；看 Bonta 是否与 SEC 联合行动。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-house">
+  <h2>④ 众院三个委员会：闭门访谈</h2>
+  <div class="steps"><span class="step done">要求说明（11/5）</span><span class="step now">自愿笔录访谈（12/1–12/2）</span><span class="step">传票</span><span class="step">调查报告 / 立法</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>众院想知道中国方面是怎么接触到 Nvidia 最先进芯片的，黄仁勋在其中扮演了什么角色。</dd>
+    <dt>谁在查</dt><dd>三位共和党主席：外交事务委员会 Brian Mast、中国特设委员会 John Moolenaar、情报委员会 Rick Crawford。</dd>
+    <dt>形式</dt><dd>12/1 黄仁勋自愿接受三个委员会的闭门笔录访谈，12/2 是 Nvidia 法务长 Tim Teter。笔录访谈不是宣誓作证，但说假话同样违法。12/1 据 NBC，黄对外交事务和中国委员会领导称，他不认为向 Alice Huang 提供过敏感信息；特朗普称这是“重大表态”。</dd>
+    <dt>为什么查</dt><dd>三位主席的联合声明说，希望听两人说明他们在一起潜在的国家安全漏洞中的角色。</dd>
+    <dt>可能的结果</dt><dd>如果不满意可以发传票；更可能的是推动 AI OVERWATCH、Chip Security 等法案进入 12 月的国防授权法案。</dd>
+    <dt>对 NVDA 的意思</dt><dd>闭门访谈的内容会通过议员的事后声明和泄露流出，12/1–12/3 是标题风险最集中的几天。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-senate">
+  <h2>⑤ 参院银行委员会：公开听证</h2>
+  <div class="steps"><span class="step done">要求作证（11/12–13）</span><span class="step done">已同意（11/18）</span><span class="step now">公开听证（12/3）</span><span class="step">立法</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>参院同时查 Nvidia 和监管它的商务部：Megaspeed 为什么一直没被列入实体清单。</dd>
+    <dt>谁在查</dt><dd>银行委员会主席 Tim Scott（共和党）；首席少数党议员 Elizabeth Warren 长期批评 Nvidia 对华游说。银行委员会对出口管制有管辖权。</dd>
+    <dt>形式</dt><dd>12/3 公开听证，黄仁勋是唯一证人；卢特尼克 12/10 出席。</dd>
+    <dt>为什么查</dt><dd>NYT 报道称，商务部内部对 Nvidia 相关事务有特殊处理，卢特尼克经常和黄仁勋通电话。</dd>
+    <dt>对 NVDA 的意思</dt><dd>公开听证的画面冲击比闭门访谈大得多；如果商务部被认定"监管失职"，接下来的执法可能会转严以示补救。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-class">
+  <h2>⑥ 证券集体诉讼</h2>
+  <div class="steps"><span class="step done">立案（11/9）</span><span class="step now">招募首席原告（至 2027-01-08）</span><span class="step">合并修正诉状</span><span class="step">驳回动议</span><span class="step">证据开示 / 和解</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>股东起诉 Nvidia 和黄仁勋隐瞒风险，导致 11/9 股价下跌。</dd>
+    <dt>案件</dt><dd>Kistenmacher v. NVIDIA Corporation, et al.，案号 5:26-cv-13448，11/9 立案；被告是 Nvidia 和黄仁勋。</dd>
+    <dt>指控的不实陈述</dt><dd>从 2025-10-09 起多次公开表示与 Megaspeed 的往来"正常、不寻常"；称 Megaspeed 由境外公司全资拥有、无中国股东；未披露黄仁勋与 Alice Huang 的关系。</dd>
+    <dt>集体期间</dt><dd>2025-10-09 至 2026-11-08。损害依据是 11/9 股价下跌近 8 美元（4.27%）。</dd>
+    <dt>先例参考</dt><dd>Nvidia 2018 年因挖矿披露被提起的集体诉讼，到 2026 年 3 月才获得集体认证，已经拖了 8 年。</dd>
+    <dt>对 NVDA 的意思</dt><dd>典型的跟风诉讼，周期以年计。只有在 SEC 或刑事调查坐实之后，它的分量才会变重。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-board">
+  <h2>⑦ 董事会独立调查</h2>
+  <div class="steps"><span class="step done">启动（11/8）</span><span class="step done">聘请律所（11/10）</span><span class="step now">调查中</span><span class="step">结论</span></div>
+  <dl class="inv">
+    <dt>一句话</dt><dd>董事会请外部律师查黄仁勋，看公司机密或国家安全有没有受损。</dd>
+    <dt>谁在查</dt><dd>独立董事聘请了 Wachtell, Lipton, Rosen &amp; Katz 律所的 Joon H. Kim，他曾任纽约南区代理联邦检察官。</dd>
+    <dt>查什么</dt><dd>黄仁勋的行为，以及公司机密或国家安全是否受损。董事会的初步说法是没有理由认为机密受损。</dd>
+    <dt>被质疑的地方</dt><dd>启动调查时董事会既没有董事长也没有合规负责人，首席独立董事 Stephen Neal 曾执掌公司的律师事务所 Cooley。治理专家指出，内部调查的彻底程度取决于主导它的董事。</dd>
+    <dt>为什么是关键变量</dt><dd>它的结论会被 SEC、加州 AG、国会和集体诉讼同时引用。结论"干净"能一次性压低多条线的风险；结论有问题则会同时放大所有调查。</dd>
+    <dt>下一个节点</dt><dd>结论是否公开、何时公开，目前都没有时间表。</dd>
+    <dt>11/23 之后</dt><dd>董事会称收到“美国政府高层的意见”，一致让黄复职，并表示调查会继续到底。调查的独立性因此更受质疑：哈佛法学院 Bebchuk 认为这次反转引发严重问题。</dd>
+  </dl>
+</section>
+
+<section class="card" id="inv-foreign">
+  <h2>⑧⑨ 新加坡和马来西亚</h2>
+  <dl class="inv">
+    <dt>新加坡</dt><dd>新加坡内政部称，美方 2025 年 6 月 24 日在 Megaspeed 做的是"自愿性出货后核查"；新加坡警方和海关早在 2025 年 2 月就另行立案调查。</dd>
+    <dt>马来西亚</dt><dd>贸工部（部长 Johari Abdul Ghani）和海关在调查 Megaspeed 的马来西亚子公司 Speedmatrix，详见总入口页。</dd>
+    <dt>对 NVDA 的意思</dt><dd>对象都是客户，不是 Nvidia；但调查结果会成为美国起诉书的证据来源。</dd>
+  </dl>
+</section>
+
+
+
+<section class="card" id="rev">
+  <h2>监管怎么传导到营收：数字拆解</h2>
+  <p>结论先说：监管对英伟达营收的影响分四层，层与层之间有重叠，不能直接相加。直接损失（对华 H200）已经在指引里归零；真正大的是第三层"东南亚中国租户"，卖方估算 2027 年 440–620 亿美元的数据中心营收受影响。但在供给受限的情况下，这些 GPU 大部分会转卖给别的客户，所以实际损失取决于"能不能再分配"。</p>
+
+  <h3 style="margin-top:12px">先搞清楚一件事：英伟达的地区营收怎么记</h3>
+  <ul>
+    <li>以前按客户<b>开票地</b>记。FY26 Q1 新加坡占总营收 20% <span class="st st-1">10-Q</span>，但公司早就说明，与新加坡营收对应的出货大多去了美国或台湾，运到新加坡本地的量微不足道 <span class="st st-1">10-Q</span>。</li>
+    <li>FY26 Q3 起改按客户<b>总部所在地</b>记。公司解释，开票地往往只反映客户的集中开票地点，产品几乎总是运到别处 <span class="st st-1">10-Q</span>。</li>
+    <li>这就是空头的切入点：营收按直接客户（OEM、渠道商）的总部记，不是按最终使用地。所以一家加州服务器厂卖给马来西亚买家，会被记成美国营收 <span class="st st-3">Culper</span>。</li>
+  </ul>
+
+  <h3 style="margin-top:12px">四层暴露</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>层级</th><th>是什么</th><th>金额</th><th>占比</th><th>对应的监管</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr><td>① 对华授权 Hopper（H200）</td><td>BIS 许可、发改委批准的直接对华出货</td><td>Q3 FY27 $24 亿，年化约 $96 亿 <span class="st st-1">财报</span></td><td>总营收 2.1%，数据中心 2.2% <span class="st st-5">测算</span></td><td>1/15 BIS 逐案审查；北京逐笔审批；AI OVERWATCH Act</td><td><span class="pill p-new">已归零</span>，Q4 指引不含中国数据中心算力</td></tr>
+      <tr><td>② 总部在中国的客户</td><td>10-Q 按总部记的中国（含香港）营收，含 RTX PRO 等合规产品</td><td>Q2 FY27 $78.8 亿 <span class="st st-1">10-Q</span>；Q3 FY27 $110.5 亿 <span class="st st-4">媒体</span></td><td>Q2 占 8.2%；Q3 约 9.5% <span class="st st-5">测算</span></td><td>主要风险来自北京的国产化要求，而不是美国</td><td><span class="pill p-chg">仍在</span>；例如字节、阿里、腾讯订了 300 万张 RTX PRO 5500</td></tr>
+      <tr><td>③ 东南亚中国租户（新规的主要目标）</td><td>中国公司在马来西亚、新加坡等地租用的英伟达算力，营收记在美国或台湾客户名下</td><td>2027 年数据中心营收 $440–620 亿受影响 <span class="st st-2">Jefferies</span></td><td>FY28 营收（约 $7410 亿）的 5.9–8.4% <span class="st st-5">测算</span></td><td>11/19 BIS 远程访问规则（12M TPP）；五国许可</td><td><span class="pill p-draft">90 天过渡期，约到 2/17</span></td></tr>
+      <tr><td>④ 空头口径：所有"中国驱动"的营收</td><td>包括走私和东南亚中间商在内的中国需求</td><td>FY26 算力营收的 20% 以上 <span class="st st-3">Culper</span></td><td>—</td><td>DOJ / 商务部执法；Chip Security Act</td><td><span class="pill p-draft">空头指控，未证实</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="margin-top:12px">第③层怎么来的：交叉验证</h3>
+  <ul>
+    <li><b>Jefferies 的方法</b>：从中国大厂 2027 年的资本开支预测往回推，算出 $440–620 亿 <span class="st st-2">Jefferies</span>。注意这是 2027 日历年口径，英伟达财年是 2 月到次年 1 月。</li>
+    <li><b>我的自下而上核对</b>：J.P. Morgan 统计马来西亚到 2030 年的数据中心管线约 12.6GW，其中约 3.8GW 与中国运营商相关 <span class="st st-2">J.P. Morgan</span>。假设四分之一（约 0.95GW）在 2027 年上 GPU，按你 9/22 笔记里每 GW 英伟达价值量 $250 亿（Blackwell）到 $400 亿（Vera Rubin），约为 $240–380 亿 <span class="st st-5">测算</span>。再加上新加坡、印尼、泰国，和 Jefferies 的区间在同一个数量级。</li>
+    <li><b>门槛有多低</b>：12M TPP 约等于 760 颗 H100 <span class="st st-4">媒体</span>，中国实验室训练一般需要几千颗。所以几乎所有中国租户的大单都会被卡住，这一层基本是"全有或全无"。</li>
+  </ul>
+
+  <h3 style="margin-top:12px">关键变量：这些 GPU 能不能转卖给别人</h3>
+  <ul>
+    <li><b>公司的说法</b>：Kress 认为 Vera Rubin 的需求足以让新规不影响营收总额 <span class="st st-4">媒体</span>。</li>
+    <li><b>支持再分配的证据</b>：云行业积压订单 $2.5 万亿（三个月前 $2 万亿）；Hopper 合同续约价最高翻倍；B300 租金自上市以来涨了 60% 以上；明年的存储和先进封装供应已锁定 <span class="st st-4">媒体</span>。</li>
+    <li><b>反方</b>：积压订单只在供给紧张时才保护营收 <span class="st st-4">媒体</span>。一旦 CoWoS 和 HBM 产能追上来，被挤出的中国需求就是真实的缺口。</li>
+  </ul>
+
+  <h3 style="margin-top:12px">情景测算 <span class="st st-5">测算</span></h3>
+  <div class="scroll"><table>
+    <thead><tr><th>情景</th><th>被挤出的 GPU 有多少卖不掉</th><th>营收损失</th><th>占 FY28 营收</th><th>EPS 影响</th></tr></thead>
+    <tbody>
+      <tr><td>A 供给受限（我的基准）</td><td>20%</td><td>$88–124 亿</td><td>1.2–1.7%</td><td>−$0.19 至 −$0.27</td></tr>
+      <tr><td>B 部分再分配</td><td>50%</td><td>$220–310 亿</td><td>3.0–4.2%</td><td>−$0.47 至 −$0.67</td></tr>
+      <tr><td>C 需求见顶，完全卖不掉</td><td>100%</td><td>$440–620 亿</td><td>5.9–8.4%</td><td>−$0.95 至 −$1.34</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">公式：营收损失 = Jefferies 区间 × 卖不掉的比例；EPS 影响 = 营收损失 × 净利率 52% ÷ 241 亿股。FY28 营收约 $7410 亿是按管理层 +75% 增长展望推算的。你笔记里 FY28 EPS 约 $15–17，情景 C 的冲击约为 6–8%。</p>
+
+  <h3 style="margin-top:12px">我的解读</h3>
+  <ul>
+    <li><b>股价跌幅远超营收影响</b>：股价从 10/6 高点约跌了 39%，而即使是最坏的情景 C，FY28 EPS 也只少 6–8%。所以现在的折价主要是治理和监管倍数的折价，不是营收被打掉了。</li>
+    <li><b>真正要盯的是第②层</b>：每季约 $110 亿的中国总部客户营收在美国规则里是合规的，但北京在推国产化。如果北京限制 RTX PRO 等合规产品，这一层的风险比第③层更直接。</li>
+    <li><b>第④层是空头的上限叙事</b>：Culper 的 20% 如果属实，意味着执法会追溯到过去的营收，变成罚款和信披问题（对应 SEC 和加州 AG 的调查），而不只是未来营收的问题。</li>
+  </ul>
+</section>
+
+<section class="card" id="reports">
+  <h2>深度报告索引</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>报告</th><th>类型</th><th>核心结论</th><th>怎么用</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://threadreaderapp.com/thread/2054623784452120917">Culper Research："NVIDIA (NVDA): The China Problem"</a>（2026-05-13，40 页）</td><td><span class="st st-3">空头</span></td><td>FY26 超过 20% 的算力营收由中国需求驱动；Megaspeed 是英伟达在东南亚最大的买家，背后通过空壳公司获得阿里融资；数据显示约 220 万张卡运到了中国；近 40 亿美元流向 Speedmatrix。发布当天股价反而涨了约 3%。</td><td>半年后 Megaspeed 和 Alice Huang 的情节基本被证实，可信度明显上升；但 20% 这个数字仍未被证实。</td></tr>
+      <tr><td>Jefferies：远程访问规则影响（2026-11）</td><td><span class="st st-2">卖方</span></td><td>2027 年数据中心营收 $440–620 亿受影响，从中国大厂资本开支预测倒推。</td><td>目前唯一公开的量化估算；没有考虑再分配。</td></tr>
+      <tr><td>J.P. Morgan：东南亚数据中心追踪（2026-07）</td><td><span class="st st-2">卖方</span></td><td>马来西亚到 2030 年管线 12,695MW，东南亚最大；印尼 5,848MW，泰国 5,119MW，新加坡 1,679MW。约 3.8GW 与中国运营商相关。</td><td>用来自下而上核对第③层。</td></tr>
+      <tr><td>NYT（2026-09-06）：Aivres 出口</td><td><span class="st st-4">媒体</span></td><td>2024 年 4 月到 2026 年 2 月，Aivres 向东南亚出口 $56 亿，其中超过 $30 亿是 Blackwell 系统。</td><td>Aivres 是浪潮的美国关联公司，也出现在 AMD 的做空报告里。</td></tr>
+      <tr><td>Nvidia 10-Q（Q2 FY27）</td><td><span class="st st-1">一手</span></td><td>台湾总部客户 $269.9 亿（28.0%），中国总部客户 $78.8 亿（8.2%）；对华 H200 不到数据中心营收的 1%。</td><td>所有暴露计算的基准。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+
+
+<section class="card" id="tl">
+  <h2>时间线</h2>
+  <p class="small" style="margin-bottom:6px"><span class="tag t-en">CO</span>公司 <span class="tag t-us">GOV</span>政府 / 国会 <span class="tag t-cn">MEDIA</span>媒体报道 <span class="tag t-my">LAW</span>诉讼</p>
+  <div class="tl">
+    <div class="tli"><span class="dt">2024-06</span><div><span class="tag t-cn">MEDIA</span><span class="hd">台北 Computex 期间，黄仁勋与 Megaspeed 高管 Alice Huang 同场</span><div class="x">据 NYT 事后报道，美方此后对 Alice Huang 进行监视。</div></div></div>
+    <div class="tli"><span class="dt">2024 年底</span><div><span class="tag t-us">GOV</span><span class="hd">商务部开始调查 Megaspeed</span><div class="x">怀疑把部分 Nvidia 芯片转运到中国。</div></div></div>
+    <div class="tli"><span class="dt">2025-06</span><div><span class="tag t-en">CO</span><span class="hd">Nvidia 把 Megaspeed 列入"不卖"名单</span><div class="x">据商务部和司法部 11/16 联合声明；Nvidia 称此前的转运指控"经彻底调查被证伪"。</div></div></div>
+    <div class="tli"><span class="dt">2025-10</span><div><span class="tag t-cn">MEDIA</span><span class="hd">NYT：Megaspeed 涉嫌协助走私约 20 亿美元 Nvidia 芯片</span><div class="x">第一次把 Megaspeed 推到台前。</div></div></div>
+    <div class="tli"><span class="dt">2025-12</span><div><span class="tag t-us">GOV</span><span class="hd">特朗普批准向中国出售 H200；GAIN AI Act 被 NDAA 剔除</span><div class="x">两件事都被看作黄仁勋游说的成果。</div></div></div>
+    <div class="tli"><span class="dt">2026-10-29</span><div><span class="tag t-cn">MEDIA</span><span class="hd">NYT：美方认为 Alice Huang 是中国情报人员</span><div class="x">黄仁勋是监视中出现的接触对象，没有接到防御性简报；Nvidia 公开反驳。</div></div></div>
+    <div class="tli"><span class="dt">11/5</span><div><span class="tag t-us">GOV</span><span class="hd">众院三位委员会主席要求黄仁勋闭门说明</span><div class="x">是要求，不是传票。</div></div></div>
+    <div class="tli hot"><span class="dt">11/8</span><div><span class="tag t-en">CO</span><span class="hd">董事会启动独立调查；黄仁勋承认婚外情</span><div class="x">董事会称没有理由认为国家安全或公司机密受损。11/9 股价跌 4.27%。</div></div></div>
+    <div class="tli"><span class="dt">11/9</span><div><span class="tag t-my">LAW</span><span class="hd">证券集体诉讼立案（Kistenmacher v. NVIDIA）</span><div class="x">北加州联邦地区法院，5:26-cv-13448。</div></div></div>
+    <div class="tli"><span class="dt">11/10</span><div><span class="tag t-cn">MEDIA</span><span class="hd">The Information：相关网络帮助中国公司获得 70 亿美元以上的 Nvidia 芯片</span><div class="x">Reuters 无法独立核实。</div></div></div>
+    <div class="tli hot"><span class="dt">11/12</span><div><span class="tag t-en">CO</span><span class="hd">黄仁勋辞去总裁、CEO 和董事</span><div class="x">CFO Colette Kress 任临时 CEO，兼任 CFO；Harvey Jones 出任公司史上首位董事长。</div></div></div>
+    <div class="tli"><span class="dt">11/12–13</span><div><span class="tag t-us">GOV</span><span class="hd">参院银行委员会要求黄仁勋和卢特尼克作证</span><div class="x">Scott 原请求 12/3 和 12/10，拒绝出席将发传票。</div></div></div>
+    <div class="tli"><span class="dt">11/15</span><div><span class="tag t-us">GOV</span><span class="hd">财长贝森特要求大幅改组、从外部选 CEO</span><div class="x">指控 Nvidia 明知故犯向中国卖芯片；10 天答复期限（官员表态，不是法律程序）。</div></div></div>
+    <div class="tli"><span class="dt">11/16</span><div><span class="tag t-us">GOV</span><span class="hd">商务部和司法部联合声明：Megaspeed 已立刑事调查</span><div class="x">同日 BIS 公布远程访问规则。</div></div></div>
+    <div class="tli hot"><span class="dt">11/17</span><div><span class="tag t-en">CO</span><span class="hd">财报日：董事会一致拒绝黄仁勋复出</span><div class="x">黄仁勋当天早些时候在 X 上表示愿意复出，特朗普前一天也表示不介意。董事长 Jones 在电话会开场明确拒绝，并聘请 Heidrick &amp; Struggles 物色 CEO。同日成立国家安全与出口管制监督委员会，停止对华 Hopper 出货。</div></div></div>
+    <div class="tli"><span class="dt">11/17</span><div><span class="tag t-cn">MEDIA</span><span class="hd">WSJ：SEC 启动民事调查</span><div class="x">SEC 拒绝置评，Nvidia 未回应。</div></div></div>
+    <div class="tli"><span class="dt">11/17–18</span><div><span class="tag t-us">GOV</span><span class="hd">黄仁勋同意出席众院（12/1）和参院银行委员会（日期未定）</span><div class="x">卢特尼克同意 12/10 自愿出席。</div></div></div>
+    <div class="tli"><span class="dt">11/18</span><div><span class="tag t-en">CO</span><span class="hd">Kress 首次全员大会："让我们向前走"</span><div class="x">董事长 Jones 和 hyperscale 负责人 Ian Buck 在场；提到员工加薪和 CEO 遴选。</div></div></div>
+    <div class="tli hot"><span class="dt">11/19</span><div><span class="tag t-us">GOV</span><span class="hd">加州 AG 送达调查传票</span><div class="x">同日 The Information 报道 BIS 的 Kessler 曾压过反对加速批准 H200。</div></div></div>
+    <div class="tli hot"><span class="dt">11/20</span><div><span class="tag t-cn">MEDIA</span><span class="hd">路透：SEC 在查英伟达会计；股价 −14% 收 $125.53</span><div class="x">消息出来前已跌 6% 以上；同日谷歌削减博通 TPU 订单，费半 −10.73%。</div></div></div>
+    <div class="tli"><span class="dt">11/22</span><div><span class="tag t-us">GOV</span><span class="hd">万斯要董事会给保证；特朗普电话加入董事会会议</span><div class="x">据彭博，董事会当天下午在白宫压力下拍板，没有征求 Kress 意见；贝森特同日仍称“他现在是局外人”。</div></div></div>
+    <div class="tli hot"><span class="dt">11/23</span><div><span class="tag t-en">CO</span><span class="hd">董事会一致让黄仁勋复职；股价 +31.48% 收 $165.05</span><div class="x">8-K 称参考了“美国政府高层的意见”；同日 BIS 把 Megaspeed 等 7 家列入实体清单（含 3 家马来西亚公司）。</div></div></div>
+    <div class="tli"><span class="dt">11/24</span><div><span class="tag t-en">CO</span><span class="hd">黄在复职后首次全员会上道歉；舒默称明年全力调查</span><div class="x">据 CNBC，他称公司不需要接班计划。股价 −5.86%。</div></div></div>
+    <div class="tli hot"><span class="dt">11/25</span><div><span class="tag t-cn">MEDIA</span><span class="hd">标普把英伟达 AA 评级列入负面观察</span><div class="x">点名董事任期过长、没有接班计划、中国业务内控；90 天内决定。英伟达 CDS 创纪录。</div></div></div>
+    <div class="tli"><span class="dt">11/27</span><div><span class="tag t-cn">MEDIA</span><span class="hd">FT：英伟达暂停向东南亚四国发服务器；彭博：Blackwell 机柜现身上海 Megaspeed 关联机房</span><div class="x">暂停没有明确结束日期；彭博称没发现 Megaspeed 本身转移了硬件。</div></div></div>
+    <div class="tli"><span class="dt">11/30</span><div><span class="tag t-en">CO</span><span class="hd">推芯片定位工具、新设首席合规官</span><div class="x">海外新云客户必须装 Fleet Intelligence；首席安全官改为直接向 CEO 汇报。11 月股价 −25.5%。</div></div></div>
+    <div class="tli hot"><span class="dt">12/1</span><div><span class="tag t-us">GOV</span><span class="hd">黄仁勋：众院闭门笔录访谈</span><div class="x">据 NBC，他称不认为向 Alice Huang 提供过敏感信息。次日 12/2 法务长 Tim Teter；12/3 参院银行委员会公开听证。</div></div></div>
+    <div class="tli"><span class="dt">12/10</span><div><span class="tag t-us">GOV</span><span class="hd">卢特尼克：参院银行委员会</span><div class="x">焦点：商务部对 Nvidia 的特殊待遇、Megaspeed。</div></div></div>
+    <div class="tli"><span class="dt">2027-01-08</span><div><span class="tag t-my">LAW</span><span class="hd">集体诉讼首席原告申请截止</span><div class="x"></div></div></div>
+  </div>
+</section>
+
+<section class="card" id="lead">
+  <h2>领导层评估（11/23 起黄仁勋复职）</h2>
+  <p class="small" style="margin-bottom:10px">这一节 11/20 写的是“新领导层”，下面保留当时的人物介绍，评分已按复职后的情况改写，原判断写在理由里，方便复盘。</p>
+  <div class="grid">
+    <div class="who">
+      <div class="person us"><b>Colette Kress</b><span class="role">11/12–11/23 临时 CEO，现回任 CFO</span><p>2013 年加入 Nvidia，此前在思科、微软做了近 25 年财务。优势：资本市场信誉高，指引一贯保守可兑现；据报她作为 CFO 曾反对对 OpenAI 的大额信用支持，主导期间"出钱换订单"可能收缩。弱点：没有技术和产品背景；一人兼两职，精力被摊薄；华府关系要从零建立。Wedbush 的 Ives 估计她会在临时岗位上约一年。</p></div>
+      <div class="person us"><b>Harvey C. Jones</b><span class="role">董事长（公司史上首位）</span><p>1993 年起任董事，前 Synopsys CEO 兼执行董事长。旧识形容他作风老派、保守。上任一周就在财报电话会开场公开拒绝黄仁勋复出，而当时特朗普刚公开表示支持复出。这曾是董事会独立性最强的信号，但只维持了 6 天：11/22 下午，董事会在特朗普施压下拍板让黄复职。</p></div>
+    </div>
+    <div class="who">
+      <div class="person us"><b>国家安全与出口管制监督委员会</b><span class="role">11/17 成立</span><p>主席 Suzanne Nora Johnson，成员 Stephen Neal、John Dabiri；至少每季开会，聘请外部法律、国安和贸易合规专家；国家安全团队和全球贸易合规团队直接向委员会汇报。</p></div>
+      <div class="person us"><b>技术与业务老将</b><span class="role">运营连续性</span><p>Ian Buck（hyperscale 与 HPC）出现在首次全员大会上。目前没有看到核心高管离职的报道，这是要持续盯的变量。</p></div>
+    </div>
+  </div>
+  <h3 style="margin-top:12px">力度打分（我的判断）</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>维度</th><th>评分</th><th>理由</th></tr></thead>
+    <tbody>
+      <tr><td>治理决断力</td><td><span class="pill p-new">弱（11/20 判断被推翻）</span></td><td>11/20 打的是“强”：首设董事长、顶住总统压力、请外部猎头。11/22 在白宫压力下反转。董事长和国安委员会保留；标普 11/25 点名董事任期过长、独立性可能减弱。</td></tr>
+      <tr><td>合规整改</td><td><span class="pill p-on">强</span></td><td>主动停止对华 Hopper 出货（放弃约 24 亿美元/季）；据报要求云伙伴新合同里非中国客户不低于 51%。复职后继续加码：11/27 暂停向东南亚四国发服务器，11/30 推芯片定位工具、新设首席合规官。</td></tr>
+      <tr><td>业务连续性</td><td><span class="pill p-on">强</span></td><td>Q3 超指引约 7%，Q4 指引 1300 亿美元，FY28 展望上调到约 75%。</td></tr>
+      <tr><td>对外关系（客户、政府）</td><td><span class="pill p-draft">中</span></td><td>黄回来后和白宫的关系恢复，但贝森特、鲁比奥一派反对；民主党 1 月接手国会，舒默称会全力调查。</td></tr>
+      <tr><td>继任清晰度</td><td><span class="pill p-new">弱</span></td><td>黄复职后仍没有接班计划；据 CNBC 他在全员会上称公司不需要接班计划。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="claims">
+  <h2>针对英伟达的指控：哪些有实锤</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>指控</th><th>来源</th><th>政府实锤？</th><th>我的判断</th></tr></thead>
+    <tbody>
+      <tr><td>Megaspeed 把芯片转运到中国</td><td>NYT、The Information；商务部和司法部</td><td><span class="pill p-new">有：刑事调查已立案</span></td><td>对象是 Megaspeed。Nvidia 是否"知情"是关键，目前没有证据指向公司。</td></tr>
+      <tr><td>黄仁勋被中国情报人员接近</td><td>NYT（引美方情报）</td><td><span class="pill p-draft">情报评估，未公开</span></td><td>个人风险曾通过辞职隔离，复职后又回到公司身上。据路透，FBI 和 CIA 对情报含义看法不一；官员称没有证据显示国安部指使这段关系。</td></tr>
+      <tr><td>Blackwell 流入与 Megaspeed 关联的上海机房</td><td>彭博（11/27）</td><td><span class="pill p-draft">媒体报道，未证实</span></td><td>序列号追到技嘉；彭博称没发现 Megaspeed 本身转移了硬件。若坐实，执法会从东南亚追到英伟达的渠道。</td></tr>
+      <tr><td>Nvidia 明知故犯向中国卖芯片</td><td>财长贝森特</td><td><span class="pill p-draft">官员表态，非调查结论</span></td><td>政治压力，不是法律认定。</td></tr>
+      <tr><td>信披误导投资者</td><td>SEC（据 WSJ）、加州 AG、集体诉讼</td><td><span class="pill p-chg">调查中</span></td><td>三条线指向同一件事；SEC 是主线，另两条借力。</td></tr>
+      <tr><td>循环融资：用资产负债表买需求</td><td>Burry 等空头；The Information 称 Nvidia 已披露最高 1645 亿美元担保和其他承诺</td><td><span class="pill p-on">无政府调查</span></td><td>基于公开披露的商业判断，是估值问题，不是违法问题。要盯担保、应收和减值。</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="card" id="signals">
+  <h2>治理折价会不会消退：信号表</h2>
+  <div class="grid">
+    <div><h3>好信号</h3><ul>
+      <li>董事会独立调查结论显示没有泄密</li>
+      <li>12/1–12/10 作证没有揭出新的合规问题</li>
+      <li>12/1–12/10 听证后没有正式国会调查或传票</li>
+      <li>技术和运营高管没有连锁离职</li>
+      <li>SEC 调查以整改或和解结束</li>
+    </ul></div>
+    <div><h3>坏信号</h3><ul>
+      <li>Megaspeed 起诉书点名 Nvidia 员工或渠道</li>
+      <li>SEC 发出 Wells Notice，或调查扩大到收入确认</li>
+      <li>10-Q 新增重大法律或计提披露</li>
+      <li>核心技术高管离职</li>
+      <li>民主党 1 月接手国会后对英伟达发传票</li>
+      <li><b>已发生：</b>标普 11/25 把 AA 评级列入负面观察，CDS 创纪录</li>
+      <li><b>已发生：</b>彭博 11/27 报道 Blackwell 机柜现身上海 Megaspeed 关联机房</li>
+    </ul></div>
+  </div>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://www.cnbc.com/2026/11/10/nvidia-wachtell-lipton-huang-affair.html">CNBC：董事会聘请 Wachtell Lipton</a></li>
+    <li><a href="https://thenextweb.com/news/nvidia-board-jensen-huang-inquiry-directors-succession">TNW：Joon Kim、首席独立董事 Neal</a></li>
+    <li><a href="https://techcrunch.com/2026/11/10/nvidias-crisis-has-corporate-governance-experts-reaching-for-the-popcorn/">TechCrunch：治理专家对内部调查的看法</a></li>
+    <li><a href="https://diaztradelaw.com/megaspeed-semiconductor-export-control-investigation/">Diaz Trade Law：联合声明时间线</a></li>
+    <li><a href="https://fourweekmba.com/ai-doj-leads-probe-of-nvidia-buyer-megaspeed-that-began-in-2024/">FourWeekMBA：联合声明、新加坡内政部、120 亿美元订单</a></li>
+    <li><a href="https://www.investmentnews.com/equities/embattled-nvidia-faces-sec-probe-as-california-attorney-general-eyes-action/269054">InvestmentNews：SEC 调查焦点、Bonta 表态</a></li>
+    <li><a href="https://www.benzinga.com/node/63376955">Benzinga：地区披露口径变更</a></li>
+    <li><a href="https://www.crowdfundinsider.com/?p=323680">Crowdfund Insider：SEC 调查可能的结果</a></li>
+    <li><a href="https://aiweekly.co/alerts/sec-opens-civil-probe-of-nvidia-disclosures-after-huang-exit">AI Weekly：2022 年 550 万美元罚款</a></li>
+    <li><a href="https://thehill.com/homenews/state-watch/6232059-california-bonta-subpoenas-nvidia-ai-chips/amp/">The Hill：加州 AG 传票</a></li>
+    <li><a href="https://www.scmp.com/news/us/economy-trade-business/article/3374798/jensen-huang-agrees-face-congress-over-nvidia-scandal">SCMP：众院三位主席联合声明</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581025000116/nvda-20250427.htm">Nvidia 10-Q（FY26 Q1）：新加坡占 20%（开票地口径）</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/nvda-20251026.htm">Nvidia 10-Q（FY26 Q3）：改按总部口径</a></li>
+    <li><a href="https://piptheory.com/research/chip-export-controls-remote-access-loophole-september-2026">Pip Theory：Q2 FY27 地区营收、Aivres 出口</a></li>
+    <li><a href="https://www.techi.com/us-chip-export-rule-takes-effect-nvidia-halts-h200-china-sales/">TECHi：Q3 FY27 中国总部营收 $110.5 亿</a></li>
+    <li><a href="https://businessmodelanalyst.com/nvidia-h200-china-exit-remote-access-rule-queue/">Business Model Analyst：三层暴露、Jefferies 方法、积压订单</a></li>
+    <li><a href="https://marketanalysis.com/us-remote-access-chip-rule-fcc-transceiver-ban/">Market Analysis：Jefferies $440–620 亿</a></li>
+    <li><a href="https://officechai.com/ai/how-short-seller-culper-research-had-highlighted-jensen-huangs-uncomfortably-close-relationship-with-alice-huang-6-months-before-their-affair-was-revealed/">OfficeChai：Culper 报告内容</a></li>
+    <li><a href="https://www.ibtimes.sg/nvidias-china-exposure-bigger-than-claimed-billions-gpus-still-reached-china-after-curbs-culper-86434">IBTimes：Culper、Speedmatrix 近 40 亿美元</a></li>
+    <li><a href="https://www.mingtiandi.com/real-estate/research-policy/malaysia-data-centre-pipeline-surges-as-singapore-tightens-rules/">Mingtiandi：J.P. Morgan 东南亚管线</a></li>
+    <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition">Nvidia：CEO 交接公告（11/12）</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/17/nvidia-nvda-earnings-report-q3-2027.html">CNBC：Heidrick &amp; Struggles、拒绝复出</a></li>
+    <li><a href="https://www.scmp.com/tech/article/3374812/nvidia-board-says-it-has-no-plans-reinstate-jensen-huang-ceo">SCMP：董事会不让黄仁勋复出，停止 Hopper 对华出货</a></li>
+    <li><a href="https://www.thenationalherald.com/?p=600341">AP：特朗普支持复出</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/18/nvidia-interim-ceo-kress-addresses-staff-after-jensen-huang-exit-.html">CNBC：Kress 首次全员大会</a></li>
+    <li><a href="https://fortune.com/2026/11/12/nvidia-new-board-chair-harvey-jones-likely-to-lead-ceo-search/">Fortune：Harvey Jones 其人</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/12/nvidia-jensen-huang-ceo-live-updates.html">CNBC：Ives 估计临时期约一年</a></li>
+    <li><a href="https://news.bloomberglaw.com/securities-law/sec-is-probing-nvidia-amid-jensen-huangs-exit-wsj-reports">Bloomberg Law：WSJ 报道 SEC 调查</a></li>
+    <li><a href="https://techcrunch.com/2026/11/20/california-ag-subpoenas-nvidia-over-worries-about-huangs-ties-with-china/">TechCrunch：加州 AG 传票</a></li>
+    <li><a href="https://techcrunch.com/2026/11/17/sec-reportedly-investigating-nvidia-amid-huang-exit/">TechCrunch：商务部 2024 年底起调查 Megaspeed、贝森特指控</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/17/nvidia-jensen-huang-house-committee.html">CNBC：12/1–12/2 众院</a></li>
+    <li><a href="https://thenextweb.com/news/jensen-huang-senate-banking-committee-lutnick-tim-scott">TNW：参院银行委员会</a></li>
+    <li><a href="https://www.classaction.org/news/nvidia-facing-securities-class-action-over-stock-drop-linked-to-reported-jensen-huang-affair-with-suspected-chinese-spy">ClassAction.org：集体诉讼</a></li>
+    <li><a href="https://www.tweaktown.com/news/114387/nvidia-pushes-back-against-report-linking-ceo-jensen-huang-to-suspected-chinese-intelligence-asset/index.html">TweakTown：NYT 报道与 Nvidia 反驳</a></li>
+    <li><a href="https://www.theinformation.com/topics/nvidia%0A">The Information：担保与承诺规模</a></li>
+    <li><a href="https://www.sec.gov/Archives/edgar/data/0001045810/000104581026000090/nov23pressrelease.htm">Nvidia 8-K：黄仁勋复职（11/23）</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Jensen_Huang_scandal">Wikipedia：事件时间线（含 11/22 董事会决策过程）</a></li>
+    <li><a href="https://www.bloomberg.com/news/articles/2026-11-20/wall-street-regulator-probing-nvidia-s-accounting-reuters-says">彭博：路透称 SEC 在查英伟达会计（11/20）</a></li>
+    <li><a href="https://www.esgdive.com/news/what-jensen-huangs-return-as-nvidia-ceo-means-for-corporate-governance/875929/">ESG Dive：Bebchuk 谈复职对治理的影响</a></li>
+    <li><a href="https://stockanalysis.com/news/nvidia-sp-rating-creditwatch-negative/">路透：标普负面观察（11/25）</a></li>
+    <li><a href="https://www.nbcnews.com/politics/trump-administration/live-blog/trump-nvidia-jensen-huang-congress-senate-majority-leader-live-updates-rcna612074">NBC：12/1 黄仁勋作证</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

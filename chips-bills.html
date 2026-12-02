@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>半导体法案解读</title>
+<style>
+/* 监管追踪子页：与总入口同一套样式；无外部资源，弱网可开。布局：一列阅读流，摘要在前 */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#16202c; --mute:#5b6676; --line:#dfe3ea;
+  --accent:#0b5cad; --us:#2f5fb3; --my:#b5651d; --cn:#b0302a; --en:#5c4a9e;
+  --ok:#2e7d4f; --warn:#a86a00; --bad:#b0302a;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  --disp:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#11161d; --panel:#18202a; --ink:#e6ebf2; --mute:#9aa6b6; --line:#2a3542;
+  --accent:#6aa8ea; --us:#7aa2e8; --my:#e0a160; --cn:#ef7d74; --en:#ab9be6;
+  --ok:#6cc392; --warn:#e3b04f; --bad:#ef7d74; color-scheme:dark;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 var(--body)}
+main{max-width:920px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font:600 26px/1.3 var(--disp);margin:0;text-wrap:balance}
+h2{font:600 18px/1.35 var(--disp);margin:0 0 10px;text-wrap:balance}
+h3{font-size:15px;margin:0 0 6px}
+p{margin:0}
+.meta{color:var(--mute);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.lead{border-left:4px solid var(--accent)}
+.lead p{max-width:68ch}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:12.5px;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.myrow td:first-child{box-shadow:inset 3px 0 0 var(--my)}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.p-new{color:var(--bad)} .p-on{color:var(--ok)} .p-draft{color:var(--warn)} .p-chg{color:var(--accent)}
+.tl{display:flex;flex-direction:column}
+.tli{display:grid;grid-template-columns:92px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tli:last-child{border-bottom:0}
+.dt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:0 6px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.t-us{background:var(--us)} .t-my{background:var(--my)} .t-cn{background:var(--cn)} .t-en{background:var(--en)}
+.x{color:var(--mute);font-size:13.5px}
+.tli.hot .hd{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+ul{margin:0;padding-left:20px} li{margin:3px 0}
+.who{display:flex;flex-direction:column;gap:10px}
+.person{border-left:3px solid var(--line);padding-left:10px}
+.person.us{border-color:var(--us)} .person.my{border-color:var(--my)}
+.person b{display:block}
+.role{color:var(--mute);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:6px;padding:10px}
+.kpi .v{font:600 20px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mute);font-size:12.5px}
+.small{font-size:12.5px;color:var(--mute)}
+.src li{font-size:13px}
+@media (max-width:480px){.tli{grid-template-columns:1fr;gap:2px}}
+</style>
+</head>
+<body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-20</span></div>
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+  <p class="meta"><a href="https://blahblehbleemarlin.github.io/semi-tracker/ai-chip-regs.html">← 监管追踪总入口</a></p>
+  <h1>半导体法案解读</h1>
+  <p class="meta">截至 2026-11-20 · 美国国会在审的芯片出口法案 · 公开信息整理，非法律或投资建议</p>
+  <nav aria-label="目录"><a href="#sum">结论</a><a href="#map">法案地图</a><a href="#match">最大的法案：MATCH</a><a href="#overwatch">AI OVERWATCH</a><a href="#csa">Chip Security</a><a href="#others">其他</a><a href="#path">通道：NDAA</a><a href="#hold">对持仓</a><a href="#watch">盯点</a><a href="#src">来源</a></nav>
+</header>
+
+<section class="card lead" id="sum">
+  <h2>一句话结论</h2>
+  <p>决定这些法案命运的不是单独投票，而是 FY2027 国防授权法案（NDAA）。AI OVERWATCH、MATCH、Chip Security 三部法案已经作为修正案进入参院版 NDAA，但两院协商文本还没敲定。第 119 届国会 2027-01-03 结束，到时没通过的法案全部作废，所以 12 月是窗口期。对你的持仓来说，杀伤力最大的是 MATCH Act（打 ASML 的中国 DUV 业务）；对 NVDA / AMD，AI OVERWATCH 的意义主要在于国会拿到否决权，收入影响有限，因为中国已经按零计算。</p>
+</section>
+
+<section class="card" id="map">
+  <h2>法案地图</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>法案</th><th>编号 / 发起人</th><th>核心内容</th><th>进度</th><th>主要打谁</th></tr></thead>
+    <tbody>
+      <tr><td>MATCH Act</td><td>H.R.8170（Baumgartner）/ S.4281（Ricketts）</td><td>按国家整体管制 DUV 浸没式光刻等设备，不看性能；盟友不跟进，美国就对盟友设备主张管辖</td><td><span class="pill p-chg">众院外委会 36–8 通过；进入参院 NDAA</span></td><td>ASML、AMAT、LRCX、KLAC、TEL</td></tr>
+      <tr><td>AI OVERWATCH Act</td><td>H.R.6875（Mast）</td><td>对华等敌对国 AI 芯片出口许可要先送国会，30 天审查期，可用联合决议否决</td><td><span class="pill p-chg">众院外委会 42–2–1 通过；进入参院 NDAA</span></td><td>NVDA、AMD（对华许可）</td></tr>
+      <tr><td>Chip Security Act</td><td>H.R.3447 / S.1705</td><td>先进 AI 芯片必须有位置验证机制，发生转移要报告</td><td><span class="pill p-chg">众院外委会 42–0 通过；进入参院 NDAA</span></td><td>NVDA、AMD（全球出货的合规成本）</td></tr>
+      <tr><td>Remote Access Security Act</td><td>众院版</td><td>授权商务部管制通过云远程使用受控芯片</td><td><span class="pill p-on">众院已通过</span></td><td>已被 11/19 BIS 规则大体覆盖</td></tr>
+      <tr><td>GAIN AI Act</td><td>H.R.5885 / S.3150</td><td>出口前美国买家享有优先购买权</td><td><span class="pill p-draft">已被 FY26 NDAA 剔除</span></td><td>发起人称核心原则已并入 1 月 H200 规则</td></tr>
+      <tr><td>SAFE Chips Act</td><td>Ricketts / Coons</td><td>把现行管制锁定两年以上，禁止批准更先进芯片的许可</td><td><span class="pill p-draft">已提出</span></td><td>NVDA、AMD</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:8px">"进入参院 NDAA"是指被列入参院版国防授权法案的修正案包；能否留在最终文本，要看两院协商。</p>
+</section>
+
+<section class="card" id="match">
+  <h2>最大的法案：MATCH Act 逐条拆解</h2>
+  <p>全称 Multilateral Alignment of Technology Controls on Hardware。它是唯一一部直接改变你持仓收入结构的法案：ASML 预计今年中国约占总销售额 20%，Q3 中国占系统销售 23%。</p>
+  <div class="grid" style="margin-top:10px">
+    <div>
+      <h3>管什么</h3>
+      <ul>
+        <li><b>设备清单</b>：DUV 浸没式光刻、部分沉积和刻蚀设备、低温刻蚀、钴沉积，不论性能指标。据 Reuters，修订稿删掉了低温刻蚀的全国性管制，保留了 DUV 浸没式光刻。</li>
+        <li><b>按国家整体管</b>：不再只看具体工厂，而是对整个中国实施管制；向"受控工厂"销售需要许可，审批原则是拒绝。</li>
+        <li><b>点名对象</b>（国会意见条款）：中芯国际、华虹、华为、长鑫、长江存储，以及国产设备商北方华创、中微、上海微电子。</li>
+        <li><b>维修服务</b>：原文把安装、校准、维修、测试、软件或固件更新都算作服务，远程也算；原文要求许可并以拒绝为原则，据 Reuters 修订稿删掉了"以拒绝为原则"。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>怎么执行：150 天时钟</h3>
+      <ul>
+        <li><b>第 60 天</b>：商务部和国务院列出受控设备与受控工厂，开始和盟友谈判。</li>
+        <li><b>第 150 天</b>：要么证明盟友已经跟进，要么把没跟进的国家报给国会。</li>
+        <li><b>不跟进的后果</b>：美国发布规则，对从这些国家出口的受控设备主张美国管辖，也就是用 EAR 直接管到 ASML 的设备。</li>
+        <li><b>弹性</b>：可以一次性延期最多 90 天；盟友跟进可以解除，跟进后放松要在 60 天内恢复。</li>
+        <li><b>豁免</b>：法案生效时已存在、且由非受关注国家公司拥有和运营的工厂（例如三星、SK 海力士、台积电在中国的厂）。</li>
+        <li><b>日落</b>：生效五年后失效。</li>
+      </ul>
+    </div>
+  </div>
+  <h3 style="margin-top:12px">我的解读</h3>
+  <ul>
+    <li><b>真正的威胁是"维修服务"和"盟友时钟"</b>。新设备禁售，ASML 失去的是未来订单；如果维修服务也被管，中国现有的庞大 DUV 装机量会逐步失去支持，这会冲击 ASML 的服务收入（Installed Base Management），而这部分利润率高、波动小。修订稿放松了服务条款，这是 ASML 最关键的条款，要逐字看最终文本。</li>
+    <li><b>荷兰政府的反对拖得了时间，改不了结果</b>。荷兰 11/18 正式表态反对法案的域外条款，但法案的设计就是"你不跟，我就直接管"。荷兰真正的筹码是谈判期内主动收紧，换取美国不动用域外管辖。</li>
+    <li><b>时间账</b>：即使 12 月随 NDAA 通过，60 + 150 天加上可能 90 天的延期，实际执行最早也到 2027 年中后段。ASML 2027 年的中国收入有下修风险，2026 年基本不受影响。</li>
+  </ul>
+</section>
+
+<section class="card" id="overwatch">
+  <h2>AI OVERWATCH Act</h2>
+  <ul>
+    <li><b>机制</b>：仿照军售的国会审查。政府在批准向中国、古巴、伊朗、朝鲜、俄罗斯、委内瑞拉马杜罗政权出口先进 AI 芯片之前，要通知国会；众院外委会和参院银行委员会有 30 天审查期，可用联合决议否决。</li>
+    <li><b>更狠的条款</b>（众院提出版）：终止现有许可，在提交新的国家安全战略之前一律拒绝，之后每一笔批准都要过 30 天审查。</li>
+    <li><b>给盟友的"甜头"</b>：可信的美国主体在境外部署和运营受控 GPU，在硬件保持美国控制的前提下，可以免部分许可。这一条对 NVDA / AMD 在中东和东南亚卖给美国云厂商是利好。</li>
+    <li><b>我的解读</b>：对收入的直接影响小，因为 Nvidia 的 Q4 指引已经把中国算作零。它的意义在于把对华出口的决定权从白宫和商务部拿到国会，等于给 H200 这类"交易型"松绑上了锁。11/19 曝光的 Kessler 加速审批，正好给了这部法案最好的理由。</li>
+  </ul>
+</section>
+
+<section class="card" id="csa">
+  <h2>Chip Security Act</h2>
+  <ul>
+    <li><b>机制</b>：要求先进 AI 芯片具备位置验证，发现转移或篡改要报告。dashboard 记录：成为法律后 180 天生效。</li>
+    <li><b>NVDA 的态度变了</b>：Nvidia 代表在私下技术交流中告诉联署议员 Bill Foster，位置验证"当然做得到"。Nvidia 过去公开反对"后门"，现在技术上不再是障碍。</li>
+    <li><b>我的解读</b>：这部最可能通过，因为成本主要由公司承担，政治上几乎没有反对理由（众院外委会 42–0）。它影响的是全球所有出货，不只是中国：要增加固件、遥测和合规团队，东南亚的灰色渠道会更难走。对毛利率是小幅成本，对收入"质量"是正面的。</li>
+  </ul>
+</section>
+
+<section class="card" id="others">
+  <h2>其他法案</h2>
+  <ul>
+    <li><b>Remote Access Security Act</b>：众院已通过。BIS 11/19 规则已经先行覆盖了大部分内容；如果立法通过，下届政府就更难撤回。</li>
+    <li><b>GAIN AI Act</b>：去年 12 月被 FY26 NDAA 剔除，被看作 Nvidia 的游说胜利。发起人 Banks 的办公室说核心原则已经并入 1 月的 H200 规则。</li>
+    <li><b>SAFE Chips Act</b>：Ricketts 和 Coons 提出，锁定现有管制两年以上。目前没有进入 NDAA 修正案包的报道。</li>
+  </ul>
+</section>
+
+<section class="card" id="path">
+  <h2>通道：FY2027 NDAA</h2>
+  <ul>
+    <li><b>政治风向</b>：众议长 Johnson 11/12 说国会正在形成共识；参院多数党领袖 Thune 说加码的概率"很高"；民主党领袖 Schumer 在参院公开呼吁通过这三部法案。OpenAI 也表态支持这三部。</li>
+    <li><b>但还没有协议</b>：三部法案都在参院版 NDAA 里，但没有协议保证留在两院协商后的最终文本中。另有报道称，到 10 月底，这些条款曾被排除在最终谈判之外。11 月的丑闻之后，推动力明显变强，所以这两种说法要看最新进展。</li>
+    <li><b>游说</b>：三季度游说披露显示，Nvidia、Google、Intel、Anthropic 都游说反对相关出口限制；Nvidia 和 AMD 也加强了对白宫和商务部的沟通。</li>
+    <li><b>先例</b>：FY26 NDAA 于 2025-12-18 签署，当时剔除了相关芯片条款。今年的区别是 Nvidia 失去了黄仁勋这位最有效的游说者，而且丑闻让反对变得政治上很难。</li>
+    <li><b>硬截止</b>：第 119 届国会 2027-01-03 结束，没通过的法案全部作废，明年要重新提出。</li>
+  </ul>
+</section>
+
+<section class="card" id="hold">
+  <h2>对持仓：情景表</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>情景</th><th>概率（我的主观）</th><th>NVDA</th><th>AMD</th><th>ASML</th></tr></thead>
+    <tbody>
+      <tr><td>三部都进 NDAA 并通过</td><td>中</td><td>中国维持为零；合规成本上升；对华许可被国会锁定</td><td>同 NVDA；新加坡 12.4% 营收的合规要求上升</td><td><b>最大冲击</b>：2027 年中国收入下修，服务收入有风险</td></tr>
+      <tr><td>只进 Chip Security + OVERWATCH</td><td>中</td><td>小幅成本，收入影响有限</td><td>同左</td><td>利空出尽，相对利好</td></tr>
+      <tr><td>全部被剔除（重演 FY26）</td><td>低-中</td><td>短期情绪利好</td><td>短期情绪利好</td><td>风险延到 2027 年新国会</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small" style="margin-top:6px">概率是我的主观判断，用来排序情景，不是定量模型。</p>
+</section>
+
+<section class="card" id="watch">
+  <h2>要盯的</h2>
+  <ul>
+    <li>NDAA 两院协商文本公布：三部法案是否保留，MATCH 的服务条款最终措辞。</li>
+    <li>12/1–12/10 听证期间，议员是否把听证内容和 NDAA 条款挂钩。</li>
+    <li>荷兰政府是否主动收紧 DUV 服务或出口，以换取美国不动用域外管辖。</li>
+    <li>2027-01-03：第 119 届国会结束。</li>
+  </ul>
+</section>
+
+<section class="card" id="src">
+  <h2>来源</h2>
+  <ul class="src">
+    <li><a href="https://fourweekmba.com/ai-match-act-explained-asmls-china-tools-and-a-150-day-clock/">FourWeekMBA：MATCH Act 机制与 150 天时钟</a></li>
+    <li><a href="https://www.congress.gov/bill/119th-congress/house-bill/8170/text">Congress.gov：H.R.8170 MATCH Act</a></li>
+    <li><a href="https://www.cnas.org/publications/commentary/cnas-insights-matching-policy-to-strategy-the-bill-to-control-chipmaking-equipment">CNAS：MATCH Act 解读</a></li>
+    <li><a href="https://ioplus.nl/en/posts/dutch-reject-us-match-act-over-asml-export-controls">IO+：荷兰反对 MATCH Act</a></li>
+    <li><a href="https://scmp.com/tech/big-tech/article/3370904/asmls-chip-equipment-sales-china-soar-109-despite-us-export-curb-push">SCMP：ASML 中国销售占比</a></li>
+    <li><a href="https://www.fddaction.org/endorsements/2026/01/21/h-r-6875-the-ai-overwatch-act/">FDD Action：AI OVERWATCH 机制</a></li>
+    <li><a href="https://www.tomshardware.com/tech-industry/artificial-intelligence/congress-wants-veto-power-over-trump-administration-for-ai-chip-exports-new-proposed-ai-overwatch-act-would-shift-ultimate-control-of-high-performance-chip-exports">Tom's Hardware：AI OVERWATCH 条款</a></li>
+    <li><a href="https://www.aol.com/articles/house-panel-advances-bill-allowing-221802640.html">The Hill：众院外委会 42–2–1</a></li>
+    <li><a href="https://mlq.ai/news/nvidia-privately-told-a-congressman-it-could-track-chips-to-fight-smuggling-mit-technology-review-reports/">MLQ / MIT Tech Review：Nvidia 称位置验证可行</a></li>
+    <li><a href="https://www.cnbc.com/2026/11/17/congress-ai-china-jensen-huang-chips.html">CNBC：三部法案进入 NDAA 修正案包</a></li>
+    <li><a href="https://casrai.org/news/house-speaker-johnson-backs-ai-chip-export-bills-2026">CASRAI / Semafor：Johnson、Thune 表态，"还没有协议"</a></li>
+    <li><a href="https://cryptobriefing.com/nvidia-chip-restrictions-unlikely-final-ndaa/">Crypto Briefing：10 月底曾被排除的报道</a></li>
+    <li><a href="https://cryptobriefing.com/nvidia-google-intel-anthropic-lobby-chip-exports/">Crypto Briefing：Q3 游说披露</a></li>
+    <li><a href="https://fourweekmba.com/ai-openai-backs-3-chip-export-bills-in-nvidia-ceo-exit-week/">FourWeekMBA：OpenAI 支持三部法案</a></li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

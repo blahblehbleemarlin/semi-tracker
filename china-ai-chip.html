@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中国AI芯片松紧速览</title>
+<style>
+/* layout: summary verdict first, then evidence cards in a 2-col grid that stacks on phones */
+:root{--bg:#f4f5f7;--card:#ffffff;--ink:#16191f;--ink2:#4a505c;--mut:#7a808c;--line:#e2e5ea;--h200:#2f6db3;--b300:#d4791c;--bar:#8a93a3;--tight:#b42318;--tightbg:#fde8e6;--loose:#1e7a46;--loosebg:#e3f4ea;--neu:#5c6370;--neubg:#eceef1;
+--fd:"Noto Serif SC","Songti SC",serif;--fb:-apple-system,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#121418;--card:#1b1e24;--ink:#eceef2;--ink2:#b7bcc6;--mut:#8b919c;--line:#2c3038;--h200:#5b93e0;--b300:#c97a24;--bar:#7b8494;--tight:#f29a90;--tightbg:#3a1e1c;--loose:#86d3a4;--loosebg:#18301f;--neu:#b7bcc6;--neubg:#2a2e35}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#121418;--card:#1b1e24;--ink:#eceef2;--ink2:#b7bcc6;--mut:#8b919c;--line:#2c3038;--h200:#5b93e0;--b300:#c97a24;--bar:#7b8494;--tight:#f29a90;--tightbg:#3a1e1c;--loose:#86d3a4;--loosebg:#18301f;--neu:#b7bcc6;--neubg:#2a2e35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fb);line-height:1.6}
+.wrap{max-width:1080px;margin:auto;padding:24px 16px 48px;display:grid;gap:16px}
+h1{font-family:var(--fd);font-size:26px;margin:0;text-wrap:balance}h2{font-size:16px;margin:0 0 4px}.sub{color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.verdict{display:grid;gap:12px;border-left:6px solid var(--tight)}
+.big{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.big .v{font-family:var(--fd);font-size:30px;font-weight:700;color:var(--tight)}
+.verdict ul{margin:0;padding-left:18px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+svg{width:100%;height:auto;display:block;margin-top:8px}
+.grid{stroke:var(--line);stroke-width:1}.ax{fill:var(--mut);font-size:12px}.ax2{fill:var(--ink2);font-size:13px}.lbl{fill:var(--ink);font-size:12.5px;font-variant-numeric:tabular-nums}
+.l-h200{fill:none;stroke:var(--h200);stroke-width:2}.d-h200{fill:var(--h200);stroke:var(--card);stroke-width:2}.d-b300{fill:var(--b300);stroke:var(--card);stroke-width:2}
+.b-main{fill:var(--bar)}.b-hi{fill:var(--h200)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin-top:6px;flex-wrap:wrap}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.note{color:var(--mut);font-size:12.5px;margin:8px 0 0}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;white-space:nowrap;font-weight:600}
+.pill.t{color:var(--tight);background:var(--tightbg)}.pill.l{color:var(--loose);background:var(--loosebg)}.pill.n{color:var(--neu);background:var(--neubg)}
+ol.tl{list-style:none;margin:8px 0 0;padding:0}ol.tl li{display:grid;grid-template-columns:64px 72px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:start}
+.dt{color:var(--mut);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:600;white-space:nowrap}
+.src{font-size:12.5px;color:var(--mut)}.src a{color:var(--h200)}
+@media (max-width:420px){ol.tl li{grid-template-columns:56px 1fr}ol.tl .tx{grid-column:1/-1}}
+</style></head><body>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-11-10</span></div><div class="wrap">
+<header><h1>中国AI芯片：现在是紧还是松？</h1><div class="sub">截至 2026年11月10日 · 根据公开报道整理 · 灰色市场价格只看趋势</div></header>
+
+<section class="card verdict"><div class="big"><span class="v">整体：收紧</span><span class="pill t">▲ 2026年下半年持续收紧</span></div>
+<ul><li>美国放行了H200，但北京只批少量，约60万块卡在香港，正规渠道没打开</li>
+<li>美国、台湾接连起诉走私案，英伟达砍掉一半亚洲客户，灰色渠道也在收缩</li>
+<li>结果是两头都堵：国内H200服务器一年涨了约3倍，B300约700万元一台</li></ul></section>
+
+<section class="card"><h2>信号灯</h2><table><tr><td>灰色市场价格</td><td>H200一年涨约3倍，B300约700万元</td><td><span class="pill t">▲ 收紧</span></td></tr><tr><td>执法力度</td><td>美国、台湾接连起诉，英伟达白名单砍半</td><td><span class="pill t">▲ 收紧</span></td></tr><tr><td>北京进口审批</td><td>只批少量大厂，大批货卡在香港</td><td><span class="pill t">▲ 收紧</span></td></tr><tr><td>美国对华政策</td><td>H200放行，Blackwell仍禁</td><td><span class="pill n">● 中性</span></td></tr><tr><td>国产替代</td><td>华为份额上升，但性能差距大</td><td><span class="pill l">▼ 长期缓解</span></td></tr></table></section>
+
+<div class="grid2">
+<section class="card"><h2>灰色市场价格：越查越贵</h2><div class="sub">8卡服务器在中国的报价，万元人民币/台</div><svg viewBox="0 0 640 310" role="img" aria-label="H200与B300在中国灰色市场的服务器报价"><line x1="56" x2="616" y1="266.0" y2="266.0" class="grid"/><text x="48" y="270.0" class="ax" text-anchor="end">0</text><line x1="56" x2="616" y1="208.0" y2="208.0" class="grid"/><text x="48" y="212.0" class="ax" text-anchor="end">200</text><line x1="56" x2="616" y1="150.0" y2="150.0" class="grid"/><text x="48" y="154.0" class="ax" text-anchor="end">400</text><line x1="56" x2="616" y1="92.0" y2="92.0" class="grid"/><text x="48" y="96.0" class="ax" text-anchor="end">600</text><line x1="56" x2="616" y1="34.0" y2="34.0" class="grid"/><text x="48" y="38.0" class="ax" text-anchor="end">800</text><text x="56.0" y="286" class="ax" text-anchor="middle">25年10月</text><text x="185.2" y="286" class="ax" text-anchor="middle">26年1月</text><text x="314.5" y="286" class="ax" text-anchor="middle">26年4月</text><text x="443.7" y="286" class="ax" text-anchor="middle">26年7月</text><text x="572.9" y="286" class="ax" text-anchor="middle">26年10月</text><text x="56" y="24" class="ax">单位：万元/台</text><polyline points="56.0,208.0 185.2,198.1 572.9,92.0" class="l-h200"/><g><circle cx="56.0" cy="208.0" r="5" class="d-h200"/><title>H200 · 2025-10 · 约200（推算）万元（一年前价格，按“约为一年前三倍”推算）</title></g><text x="56.0" y="228.0" class="lbl" text-anchor="middle">约200（推算）</text><g><circle cx="185.2" cy="198.1" r="5" class="d-h200"/><title>H200 · 2026-01 · 约234万元（约33万美元×7.1，SCMP）</title></g><text x="185.2" y="186.1" class="lbl" text-anchor="middle">约234</text><g><circle cx="572.9" cy="92.0" r="5" class="d-h200"/><title>H200 · 2026-10 · 600以上万元（路透：10月底报价超过600万元）</title></g><text x="572.9" y="80.0" class="lbl" text-anchor="middle">600以上</text><g><rect x="309.5" y="58.0" width="10" height="10" rx="2" class="d-b300"/><title>B300 · 2026-04 · 约700万元（路透）</title></g><text x="314.5" y="51.0" class="lbl" text-anchor="middle">约700</text></svg>
+<div class="legend"><span><span class="sw" style="background:var(--h200);border-radius:50%"></span>H200</span><span><span class="sw" style="background:var(--b300)"></span>B300（仅一个公开数据点）</span></div>
+<p class="note">数据点很少，只用来看方向。2025年10月的值是按"约为一年前三倍"推算的。</p></section>
+
+<section class="card"><h2>H200供需：想买的多，放进来的少</h2><div class="sub">单位：万块芯片（不同时间的报道，仅作量级对比）</div><svg viewBox="0 0 640 210" role="img"><text x="160" y="26" class="ax2" text-anchor="end">中国企业H200订单</text><g><rect x="170" y="12" width="345.5" height="22" rx="4" class="b-main"/><title>中国企业H200订单：200万块以上（路透，2026年1月）</title></g><text x="523.5" y="28" class="lbl">200万块以上</text><text x="160" y="66" class="ax2" text-anchor="end">英伟达H200可供库存</text><g><rect x="170" y="52" width="120.9" height="22" rx="4" class="b-main"/><title>英伟达H200可供库存：约70万块（路透，2026年1月）</title></g><text x="298.9" y="68" class="lbl">约70万块</text><text x="160" y="106" class="ax2" text-anchor="end">目前滞留香港</text><g><rect x="170" y="92" width="103.6" height="22" rx="4" class="b-hi"/><title>目前滞留香港：约60万块（路透，2026年11月5日）</title></g><text x="281.6" y="108" class="lbl">约60万块</text><text x="160" y="146" class="ax2" text-anchor="end">北京已批（3家大厂）</text><g><rect x="170" y="132" width="69.1" height="22" rx="4" class="b-main"/><title>北京已批（3家大厂）：40万块以上（路透，2026年1月28日）</title></g><text x="247.1" y="148" class="lbl">40万块以上</text><text x="160" y="186" class="ax2" text-anchor="end">北京拟批总量上限</text><g><rect x="170" y="172" width="34.5" height="22" rx="4" class="b-main"/><title>北京拟批总量上限：不到20万块（The Information报道）</title></g><text x="212.5" y="188" class="lbl">不到20万块</text></svg>
+<p class="note">按每块约2.7万美元计，滞留香港的60万块约值160亿美元。</p></section>
+</div>
+
+<div class="grid2">
+<section class="card"><h2>国产芯片差距：在缩小，但还大</h2><div class="sub">单芯片算力，以英伟达B300为100</div><svg viewBox="0 0 640 130" role="img"><text x="160" y="26" class="ax2" text-anchor="end">英伟达 B300</text><g><rect x="170" y="12" width="345.5" height="22" rx="4" class="b-main"/><title>英伟达 B300：100（基准）</title></g><text x="523.5" y="28" class="lbl">100</text><text x="160" y="66" class="ax2" text-anchor="end">英伟达 H100（2022年）</text><g><rect x="170" y="52" width="96.7" height="22" rx="4" class="b-main"/><title>英伟达 H100（2022年）：约28（昇腾950约为H100的一半，Epoch AI）</title></g><text x="274.7" y="68" class="lbl">约28</text><text x="160" y="106" class="ax2" text-anchor="end">华为 昇腾950（2026年）</text><g><rect x="170" y="92" width="48.4" height="22" rx="4" class="b-hi"/><title>华为 昇腾950（2026年）：约14（约为B300的七分之一，Epoch AI）</title></g><text x="226.4" y="108" class="lbl">约14</text></svg>
+<p class="note">粗略换算自Epoch AI。另据其估计，华为2026年的AI算力总产出不到英伟达的4%；但华为有望拿下中国AI芯片市场约60%的份额。</p></section>
+
+<section class="card"><h2>松紧时间线</h2><div class="sub">2025年至今的关键事件（最新在上）</div><ol class="tl"><li><span class="dt">2026.11</span><span class="pill t">▲ 收紧</span><span class="tx">约60万块H200滞留香港，北京未批大规模进口</span></li><li><span class="dt">2026.08</span><span class="pill t">▲ 收紧</span><span class="tx">台湾起诉9人走私AI服务器，含一名英伟达员工</span></li><li><span class="dt">2026.07</span><span class="pill t">▲ 收紧</span><span class="tx">英伟达亚洲白名单客户削减过半，开始实地核查</span></li><li><span class="dt">2026.05</span><span class="pill t">▲ 收紧</span><span class="tx">美国商务部：中资母公司企业在海外买先进芯片也须许可</span></li><li><span class="dt">2026.05</span><span class="pill t">▲ 收紧</span><span class="tx">台湾首次打击AI芯片走私</span></li><li><span class="dt">2026.03</span><span class="pill t">▲ 收紧</span><span class="tx">美国起诉超微联合创始人，涉约25亿美元走私</span></li><li><span class="dt">2026.01</span><span class="pill l">▼ 放松</span><span class="tx">北京批准字节、阿里、腾讯合计采购40万块以上H200</span></li><li><span class="dt">2026.01</span><span class="pill l">▼ 放松</span><span class="tx">美国H200对华出口改为个案审批</span></li><li><span class="dt">2025.12</span><span class="pill l">▼ 放松</span><span class="tx">特朗普宣布允许向经批准的中国客户出售H200</span></li><li><span class="dt">2025.11</span><span class="pill l">▼ 放松</span><span class="tx">美国50%关联方规则暂停一年</span></li><li><span class="dt">2025.07</span><span class="pill t">▲ 收紧</span><span class="tx">马来西亚要求美国AI芯片出口、转运须许可</span></li><li><span class="dt">2025.05</span><span class="pill l">▼ 放松</span><span class="tx">美国撤销AI扩散规则</span></li><li><span class="dt">2025.04</span><span class="pill t">▲ 收紧</span><span class="tx">美国要求H20对华出口须许可</span></li></ol></section>
+</div>
+
+<section class="card src"><b>来源：</b>
+<a href="https://stockanalysis.com/news/nvidia-h200-chips-pile-up-hong-kong/">路透：H200滞留香港</a> ·
+<a href="https://www.unite.ai/?p=505634">H200国内报价</a> ·
+<a href="https://oodaloop.com/briefs/technology/prices-of-nvidias-b300-server-at-1-million-in-china-on-us-curbs-sources-say/">路透：B300价格</a> ·
+<a href="https://www.tomshardware.com/tech-industry/chinese-companies-reportedly-considering-sourcing-h200-chips-from-the-black-market-as-chips-held-at-the-border-demand-for-nvidia-ai-gpus-remain-high-despite-political-uncertainty">H200灰市价（1月）</a> ·
+<a href="https://www.techzine.eu/news/infrastructure/137757/nvidia-demands-full-prepayment-for-h200-chips-to-china">订单与库存</a> ·
+<a href="https://www.thestandard.com.hk/innovation/article/322910/China-gives-nod-to-ByteDance-Alibaba-and-Tencent-to-buy-Nvidias-H200-chips-says-sources">北京批准</a> ·
+<a href="https://aiweekly.co/alerts/beijing-to-cap-h200-approvals-for-alibaba-bytedance-deepseek">批准上限</a> ·
+<a href="https://epochai.substack.com/p/how-far-behind-nvidia-is-huawei">Epoch AI：华为与英伟达</a> ·
+<a href="https://epoch.ai/publications/huaweis-roadmap-to-2031">Epoch AI：华为产能</a> ·
+<a href="https://wsau.com/2026/07/13/nvidia-halves-asia-buyer-list-in-china-chip-crackdown-ft-reports/">英伟达白名单</a> ·
+<a href="https://www.cnbc.com/2026/05/31/us-takes-step-to-halt-nvidia-ai-chip-shipments-to-chinese-firms-outside-china.html">BIS 5月指引</a> ·
+<a href="https://www.aljazeera.com/economy/2026/8/25/nvidia-supermicro-employees-charged-over-export-of-ai-servers-to-china">台湾起诉</a></section>
+</div></body></html>
