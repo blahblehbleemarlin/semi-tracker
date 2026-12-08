@@ -86,7 +86,7 @@ ul.src li{break-inside:avoid;margin:3px 0}
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-12-01</span></div>
+<div class="pg-topnav" style="max-width:1120px;margin:0 auto;padding:10px 16px 0;font:13px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;opacity:.85"><a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html" style="color:inherit">← 看板</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/index.html#pages" style="color:inherit">专题页列表</a> · <span>更新于 2026-12-08</span></div>
 <main>
 <header style="display:flex;flex-direction:column;gap:6px">
   <p class="meta" style="margin:0"><a href="https://blahblehbleemarlin.github.io/semi-tracker/nvda-governance.html">← 英伟达调查与治理</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/nvda-history.html">英伟达事件年鉴</a> · <a href="https://blahblehbleemarlin.github.io/semi-tracker/">半导体持仓追踪</a></p>
@@ -159,7 +159,7 @@ ul.src li{break-inside:avoid;margin:3px 0}
         <div class="nm">银行、住房和城市事务委员会<span class="tagin">在查</span></div>
         <div class="jur">常设。名字像管银行，但参院的出口管制和 BIS 也归它管。</div>
         <div class="ppl"><span>现在主席</span><div>Tim Scott<span class="pr R">R-SC</span></div><span>首席民主党</span><div>Elizabeth Warren<span class="pr D">D-MA</span> → 2027 预计主席</div></div>
-        <div class="act">11/12 Scott 要求黄仁勋和卢特尼克作证；12/3 公开听证（黄是唯一证人），12/10 卢特尼克。沃伦明年接手后，矛头会更多指向商务部和白宫。</div>
+        <div class="act">11/12 Scott 要求黄仁勋和卢特尼克作证；12/3 公开听证（黄是唯一证人），同日口头表决授权向卢特尼克发传票；卢特尼克改为 12/17 公开作证。沃伦明年接手后，矛头会更多指向商务部和白宫。</div>
       </div>
       <div class="cm">
         <div class="nm">情报特别委员会（SSCI）</div>
@@ -277,7 +277,7 @@ const PH=[
  ["P3","11/9–11/12","出局","11/9 特朗普称 FBI 在查，CIA 局长和国家情报总监向国会简报；11/11 第二段关系曝光，董事会当晚接受辞职；11/12 参院银行委员会要求作证。","公司治理危机"],
  ["P4","11/13–11/20","扩散","贝森特公开施压；马来西亚、新加坡跟进；商务部和司法部宣布 Megaspeed 刑事调查；BIS 发布远程访问规则；SEC、加州总检察长立案；穆迪下调展望；深圳特习会没有结果。","多机构执法 + 监管"],
  ["P5","11/21–11/25","复职交易","司法部告诉特朗普和万斯黄不是调查对象；特朗普电话加入董事会会议；11/23 复职，同日 Megaspeed 入实体清单；标普负面观察；FBI 和 CIA 对情报含义有分歧。","政治交换"],
- ["P6","11/27–12/10","问责","英伟达暂停东南亚发货、上线芯片定位工具；12/1 众院访谈、12/2 Teter、12/3 参院公开听证、12/10 卢特尼克作证。","国会问责 + 合规整改"]
+ ["P6","11/27–12/17","问责","英伟达暂停东南亚发货、上线芯片定位工具；12/1 众院访谈、12/2 Teter、12/3 参院公开听证、12/17 卢特尼克公开作证。","国会问责 + 合规整改"]
 ];
 const G=[
  ["白宫",[
@@ -289,13 +289,13 @@ const G=[
   ["财政部（贝森特）",[0,0,2,0,2,1,0],["","","11/5 战情室质问卢特尼克为什么没把 Megaspeed 列入清单","","11/13 指责商务部不作为；11/15 要求从外部找 CEO；推动远程访问规则","11/22 称“他现在是局外人”",""]],
   ["国防部（Hegseth）",[0,0,1,0,0,1,0],["","","11/5 参与施压卢特尼克","","","据 WaPo 讨论用国防生产法逼董事会（五角大楼否认）",""]]]],
  ["执法与监管",[
-  ["商务部 / BIS",[2,1,1,0,2,2,2],["2024 立案；2025-06 现场核查；英伟达事务都经副部长 Kessler","特朗普三次批准后仍未执行（Axios）","11/5 被当面质问","","11/16 远程访问规则，与司法部联合声明","11/23 Megaspeed 等 7 家列入实体清单","12/10 卢特尼克到参院作证"]],
+  ["商务部 / BIS",[2,1,1,0,2,2,2],["2024 立案；2025-06 现场核查；英伟达事务都经副部长 Kessler","特朗普三次批准后仍未执行（Axios）","11/5 被当面质问","","11/16 远程访问规则，与司法部联合声明","11/23 Megaspeed 等 7 家列入实体清单","12/17 卢特尼克到参院公开作证（原定 12/10）"]],
   ["司法部 / FBI",[0,0,0,1,2,2,0],["","","","11/9 特朗普称 FBI 在查；11/12 司法部长 Blanche 称尚未认定是间谍","牵头 Megaspeed 刑事调查","11/21 告诉特朗普和万斯黄不是调查对象；11/24 称英伟达是好企业公民",""]],
   ["SEC",[0,0,0,0,2,0,1],["","","","","11/17 WSJ 报调查；11/20 路透称焦点是会计","","看是否发出 Wells Notice"]],
   ["加州总检察长",[0,0,0,0,2,1,0],["","","","","11/19 发出调查传票","复职后称调查继续",""]]]],
  ["国会",[
   ["众院三委员会",[0,0,2,1,2,0,2],["","","11/4 联名信，要求 11/18 闭门说明","Himes 听完简报后公开发言","11/13 再次要求并威胁传票；11/17 定在 12/1","","12/1 黄仁勋、12/2 Teter 笔录访谈"]],
-  ["参院（银行委员会及个别议员）",[0,0,1,1,1,1,2],["","","11/7 Coons 承诺调查","11/12 Scott 要求黄和卢特尼克作证","11/18 黄同意出席","两党质疑复职，定 12/3 公开听证","12/3 听证、12/10 卢特尼克"]]]],
+  ["参院（银行委员会及个别议员）",[0,0,1,1,1,1,2],["","","11/7 Coons 承诺调查","11/12 Scott 要求黄和卢特尼克作证","11/18 黄同意出席","两党质疑复职，定 12/3 公开听证","12/3 听证并授权传票、12/17 卢特尼克"]]]],
  ["公司与市场",[
   ["英伟达董事会 / 法务长",[1,0,2,2,2,2,2],["2025-06 列 Megaspeed 入不卖名单；2025-10 问黄，黄否认","","11/7 Teter 当面问；11/8 启动独立调查","11/11 紧急会议接受辞职","11/17 拒绝复职，设国家安全委员会","11/23 一致复职","东南亚暂停发货、芯片定位工具、首席合规官"]],
   ["评级机构",[0,0,0,0,1,2,0],["","","","","11/18 穆迪下调展望","11/25 标普负面观察，CDS 创纪录",""]]]],
